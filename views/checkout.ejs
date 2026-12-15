@@ -1,0 +1,54 @@
+<%- include('partials/head') %><%- include('partials/header') %>
+<% const f = form || {}; const del = f.delivery || 'pickup'; const pay = f.payment || 'promptpay';
+   const ship = { pickup: 0, th: Number(settings.ship_th || 0), mm: Number(settings.ship_mm || 0) }; %>
+<div class="wrap">
+  <div class="page-head"><h1>Checkout</h1></div>
+  <% if (error) { %><div class="alert" role="alert" style="margin-bottom: 20px"><%= error %></div><% } %>
+  <form class="layout" method="post" action="/checkout" enctype="multipart/form-data" id="checkout">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="main-col">
+      <section class="box"><h2>Contact</h2>
+        <div class="row" style="gap: 14px">
+          <div class="field"><label for="name">Name · အမည်</label><input class="input" id="name" name="name" required maxlength="80" value="<%= f.name || '' %>" autocomplete="name"></div>
+          <div class="field"><label for="contact">Phone / LINE / Telegram</label><input class="input" id="contact" name="contact" required maxlength="80" value="<%= f.contact || '' %>" autocomplete="tel"></div>
+        </div>
+      </section>
+      <section class="box"><h2>Delivery</h2>
+        <div class="radio-grid" role="radiogroup" aria-label="ပစ္စည်း ယူမယ့်ပုံ">
+          <% Object.entries(u.DELIVERY).forEach(function ([k, v]) { %>
+            <label class="choice"><input type="radio" name="delivery" value="<%= k %>" data-ship="<%= ship[k] %>" <%= del === k ? 'checked' : '' %>><span><strong><%= v %></strong><small><%= ship[k] ? u.baht(ship[k]) : 'အခမဲ့' %></small></span></label>
+          <% }) %>
+        </div>
+        <div class="field" id="addr-box"><label for="address">Delivery address · ပို့ရမယ့် လိပ်စာ</label><textarea id="address" name="address" rows="3" maxlength="500" placeholder="အိမ်အမှတ်၊ လမ်း၊ မြို့၊ ဖုန်း"><%= f.address || '' %></textarea></div>
+      </section>
+      <section class="box"><h2>Payment</h2>
+        <div class="radio-grid" role="radiogroup" aria-label="ငွေပေးချေမှု">
+          <% Object.entries(u.PAYMENT).forEach(function ([k, v]) { %>
+            <label class="choice"><input type="radio" name="payment" value="<%= k %>" <%= pay === k ? 'checked' : '' %>><span><strong><%= v %></strong><small><%= k === 'promptpay' ? 'THB · QR' : k === 'cash' ? 'လာယူသူအတွက်' : 'MMK' %></small></span></label>
+          <% }) %>
+        </div>
+        <div id="pay-box" class="payinfo">
+          <div data-pay="promptpay"><% if (settings.promptpay_qr) { %><img src="<%= settings.promptpay_qr %>" alt="PromptPay QR"><% } %><div class="quiet"><%= settings.promptpay_name %></div></div>
+          <div data-pay="kbzpay" class="quiet">KBZPay · <%= settings.kbzpay_info || '—' %></div>
+          <div data-pay="wave" class="quiet">Wave Pay · <%= settings.wave_info || '—' %></div>
+          <% if (Number(settings.mmk_rate) > 0) { %><div class="quiet" data-pay="kbzpay wave">ကျပ်ငွေ · <span id="mmk"><%= u.kyat((subtotal + ship[del]) * Number(settings.mmk_rate)) %></span> (฿1 = <%= settings.mmk_rate %> ကျပ်)</div><% } %>
+          <label class="upload" id="slip-box" style="flex: 1 1 260px"><span><strong>Upload payment slip</strong><br><span class="quiet">Screenshot / ဓာတ်ပုံ · ဝန်ထမ်းက စစ်ပြီး အတည်ပြုမယ်</span></span><input type="file" name="slip" accept="image/jpeg,image/png,image/webp"></label>
+        </div>
+      </section>
+      <section class="box"><h2><label for="note">Note</label></h2><textarea id="note" name="note" rows="3" maxlength="500" placeholder="လိုချင်တဲ့ရက်၊ ထုပ်ပိုးမှု စသဖြင့်"><%= f.note || '' %></textarea></section>
+    </div>
+    <aside class="side-col"><div class="box">
+      <h2>Order Summary</h2>
+      <% lines.forEach(function (l) { %>
+        <div class="sum"><span><%= l.p.name %> × <%= l.qty %><% if (l.preorder) { %> <small style="color: var(--warn)">(pre-order)</small><% } %></span><span class="num"><%= u.baht(l.line) %></span></div>
+      <% }) %>
+      <div style="height: 1px; background: var(--line)"></div>
+      <div class="sum"><span>Shipping</span><span class="num" id="ship"><%= u.baht(ship[del]) %></span></div>
+      <div class="sum total"><span>Total</span><span class="price" id="grand" data-sub="<%= subtotal %>" data-rate="<%= Number(settings.mmk_rate) || 0 %>"><%= u.baht(subtotal + ship[del]) %></span></div>
+      <button class="btn btn-orange btn-block" type="submit" style="min-height: 54px">Place Order</button>
+      <p class="quiet" style="margin: 0; text-align: center">Order တင်ပြီးရင် ဝန်ထမ်းက slip စစ်ပြီး ဆက်သွယ်ပေးမယ်</p>
+    </div></aside>
+  </form>
+</div>
+<script src="/static/js/checkout.js"></script>
+<%- include('partials/footer') %>

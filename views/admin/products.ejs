@@ -1,0 +1,26 @@
+<%- include('../partials/admin_top') %>
+<div class="page-head" style="margin-top: 0"><h1>Parts</h1><% if (user.role === 'owner') { %><a class="btn btn-orange" href="/admin/products/new">+ Part အသစ်</a><% } %></div>
+<form class="search" method="get" action="/admin/products" style="margin-bottom: 16px">
+  <select name="cat" aria-label="Category"><option value="">အမျိုးအစား အားလုံး</option><% Object.entries(u.CATEGORIES).forEach(function ([k, v]) { %><option value="<%= k %>" <%= cat === k ? 'selected' : '' %>><%= v %></option><% }) %></select>
+  <input type="search" name="q" value="<%= q %>" placeholder="Model / Part No. / နာမည်" aria-label="Search">
+  <button class="btn btn-sm" type="submit">ရှာ</button>
+</form>
+<div class="table-wrap"><table>
+  <thead><tr><th>ပစ္စည်း</th><th>အမျိုးအစား</th><th>ဈေး</th><% if (user.role === 'owner') { %><th>Cost</th><% } %><th>Stock</th><th>အခြေအနေ</th><% if (user.role === 'owner') { %><th></th><% } %></tr></thead>
+  <tbody>
+  <% products.forEach(function (p) { %>
+    <tr>
+      <td><strong><%= p.name %></strong><br><span class="quiet"><%= [p.brand, p.part_no && 'P/N ' + p.part_no, u.CONDITIONS[p.condition]].filter(Boolean).join(' · ') %></span></td>
+      <td><%= u.CATEGORIES[p.category] %><br><span class="quiet"><%= p.kind === 'quote' ? 'ဈေးမေး' : 'Online ဝယ်ရ' %></span></td>
+      <td class="num"><%= p.base_price === null ? '—' : u.baht(p.base_price) %></td>
+      <% if (user.role === 'owner') { %><td class="num"><%= p.cost_price === null ? '—' : u.baht(p.cost_price) %></td><% } %>
+      <td><% if (p.track_stock) { %>
+        <form class="inline-form" method="post" action="/admin/products/<%= p.id %>/stock"><input type="hidden" name="_csrf" value="<%= csrf %>"><label class="sr-only" for="s<%= p.id %>">Stock</label><input class="input" id="s<%= p.id %>" type="number" min="0" name="stock_qty" value="<%= p.stock_qty %>"><button class="btn btn-sm btn-ghost">သိမ်း</button></form>
+      <% } else { %><span class="quiet">—</span><% } %></td>
+      <td><%= p.active ? 'ပြထား' : 'ဖျောက်ထား' %><%= p.featured ? ' · Home' : '' %></td>
+      <% if (user.role === 'owner') { %><td><a class="btn btn-sm btn-ghost" href="/admin/products/<%= p.id %>">ပြင်</a></td><% } %>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<%- include('../partials/admin_bottom') %>

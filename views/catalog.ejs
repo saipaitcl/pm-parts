@@ -1,0 +1,24 @@
+<%- include('partials/head') %><%- include('partials/header') %>
+<div class="wrap" style="padding-bottom: 64px">
+  <div class="page-head">
+    <div><h1><%= cat ? u.CATEGORIES[cat] : 'Laptop Parts' %></h1><p class="muted" style="margin: 6px 0 0"><%= q ? '"' + q + '" · ' : '' %><%= products.length %> items</p></div>
+    <form class="search" action="/catalog" method="get" role="search">
+      <% if (cat) { %><input type="hidden" name="cat" value="<%= cat %>"><% } %>
+      <label for="brand" class="sr-only">Brand</label>
+      <select id="brand" name="brand"><option value="">All brands</option><% u.BRANDS.forEach(function (b) { %><option <%= brand === b ? 'selected' : '' %>><%= b %></option><% }) %></select>
+      <label for="q" class="sr-only">Search</label>
+      <input id="q" type="search" name="q" value="<%= q %>" placeholder="Model / Part No. (ဥပမာ · Dell 5480)">
+      <button class="btn btn-sm" type="submit">Search</button>
+    </form>
+  </div>
+  <nav class="tabs" aria-label="Category">
+    <a href="/catalog<%= q ? '?q=' + encodeURIComponent(q) : '' %>" class="<%= !cat ? 'on' : '' %>">All</a>
+    <% Object.entries(u.CATEGORIES).forEach(function ([k, v]) { %><a href="/catalog?cat=<%= k %><%= q ? '&q=' + encodeURIComponent(q) : '' %>" class="<%= cat === k ? 'on' : '' %>"><%= v %></a><% }) %>
+  </nav>
+  <% if (!products.length) { %><div class="box">
+    <p style="margin: 0">ရှာတဲ့ Part မတွေ့သေးပါ။ Website မှာ မတင်ရသေးတာ ရှိနိုင်လို့ ဆိုင်ကို မေးကြည့်ပါ။</p>
+    <% if (settings.shop_phone) { %><a class="btn" href="tel:<%= settings.shop_phone.replace(/\s/g,'') %>">Call · <%= settings.shop_phone %></a><% } %>
+  </div><% } %>
+  <div class="grid"><% products.forEach(function (p) { %><%- include('partials/pcard', { p }) %><% }) %></div>
+</div>
+<%- include('partials/footer') %>

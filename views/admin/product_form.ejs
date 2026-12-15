@@ -1,0 +1,37 @@
+<%- include('../partials/admin_top') %>
+<p><a href="/admin/products">← ပစ္စည်းများ</a></p>
+<h1 style="font-size: 28px; margin: 8px 0 20px"><%= p.id ? p.name : 'Part အသစ်' %></h1>
+<% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
+<form class="box" method="post" action="/admin/products/save" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= p.id || '' %>">
+  <div class="form-grid">
+    <div class="field"><label for="name">နာမည်</label><input class="input" id="name" name="name" value="<%= p.name || '' %>" placeholder="Dell Latitude 5480 Keyboard (Backlight)" required></div>
+    <div class="field"><label for="category">အမျိုးအစား</label><select id="category" name="category"><% Object.entries(u.CATEGORIES).forEach(function ([k, v]) { %><option value="<%= k %>" <%= p.category === k ? 'selected' : '' %>><%= v %></option><% }) %></select></div>
+    <div class="field"><label for="brand">Brand</label><select id="brand" name="brand"><option value="">—</option><% u.BRANDS.forEach(function (b) { %><option <%= p.brand === b ? 'selected' : '' %>><%= b %></option><% }) %></select></div>
+    <div class="field"><label for="part_no">Part Number</label><input class="input" id="part_no" name="part_no" value="<%= p.part_no || '' %>" placeholder="0HJ2PF"></div>
+    <div class="field"><label for="condition">Condition</label><select id="condition" name="condition"><% Object.entries(u.CONDITIONS).forEach(function ([k, v]) { %><option value="<%= k %>" <%= p.condition === k ? 'selected' : '' %>><%= v %></option><% }) %></select></div>
+    <div class="field"><label for="warranty">Warranty</label><input class="input" id="warranty" name="warranty" value="<%= p.warranty || '' %>" placeholder="၃ လ"></div>
+    <div class="field"><label for="kind">ရောင်းပုံ</label><select id="kind" name="kind">
+      <option value="retail" <%= p.kind !== 'quote' ? 'selected' : '' %>>Online ဝယ်လို့ရ</option>
+      <option value="quote" <%= p.kind === 'quote' ? 'selected' : '' %>>ဈေးမေးရန်သာ</option></select></div>
+    <div class="field"><label for="base_price">ရောင်းဈေး (฿) — မဖြည့်ရင် "ဈေးမေးရန်"</label><input class="input" id="base_price" name="base_price" type="number" min="0" step="0.01" value="<%= p.base_price === null || p.base_price === undefined ? '' : Number(p.base_price) %>"></div>
+    <div class="field"><label for="cost_price">ဝယ်ဈေး / ယူနစ် (฿) — Owner သာ မြင်ရ</label><input class="input" id="cost_price" name="cost_price" type="number" min="0" step="0.01" value="<%= p.cost_price === null || p.cost_price === undefined ? '' : Number(p.cost_price) %>"></div>
+    <div class="field"><label for="short_note">အတိုချုပ် (ကတ်ပေါ်မှာ ပြ)</label><input class="input" id="short_note" name="short_note" value="<%= p.short_note || '' %>" placeholder="US Layout · Backlight"></div>
+    <div class="field"><label for="sort">စီစဉ် နံပါတ် (သေးရင် ရှေ့)</label><input class="input" id="sort" name="sort" type="number" value="<%= p.sort || 100 %>"></div>
+  </div>
+  <div class="field"><label for="compatible">ကိုက်ညီတဲ့ Laptop Model များ — တစ်ကြောင်း တစ်ခု (ဖောက်သည် ရှာရင် ဒီထဲကနေ ရှာ)</label>
+    <textarea id="compatible" name="compatible" rows="4" placeholder="Dell Latitude 5480&#10;Dell Latitude 5490&#10;Dell Latitude 5495"><%= p.compatible || '' %></textarea></div>
+  <div class="field"><label for="description">ဖော်ပြချက်</label><textarea id="description" name="description" rows="3"><%= p.description || '' %></textarea></div>
+  <div class="field"><label for="options">ရွေးစရာများ (မလိုရင် ချန်ထား) — တစ်ကြောင်း တစ်အုပ်စု · <code>နာမည်: ရွေးစရာ=ဈေးတိုး | ရွေးစရာ=ဈေးတိုး</code></label>
+    <textarea id="options" name="options" rows="2" placeholder="Backlight: မပါ=0 | ပါ=150"><%= optionsText %></textarea></div>
+  <div class="form-grid">
+    <label class="check"><input type="checkbox" name="track_stock" <%= p.track_stock ? 'checked' : '' %>> Stock ခြေရာခံ</label>
+    <div class="field"><label for="stock_qty">Stock အရေအတွက်</label><input class="input" id="stock_qty" name="stock_qty" type="number" min="0" value="<%= p.stock_qty || 0 %>"></div>
+    <label class="check"><input type="checkbox" name="allow_preorder" <%= p.allow_preorder ? 'checked' : '' %>> Stock ကုန်ရင် pre-order လက်ခံ</label>
+    <label class="check"><input type="checkbox" name="featured" <%= p.featured ? 'checked' : '' %>> Home မှာ ပြ (Popular)</label>
+    <label class="check"><input type="checkbox" name="active" <%= p.active ? 'checked' : '' %>> Website မှာ ပြ</label>
+  </div>
+  <div class="field"><label for="image">Part ပုံ (JPG / PNG / WEBP)</label><% if (p.image) { %><img src="<%= p.image %>" alt="" style="width: 140px; border-radius: 10px"><% } %><input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp"></div>
+  <div><button class="btn btn-orange" type="submit">သိမ်းမယ်</button></div>
+</form>
+<%- include('../partials/admin_bottom') %>

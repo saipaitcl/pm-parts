@@ -1,0 +1,26 @@
+</main>
+<footer class="site-footer" id="contact">
+  <div class="wrap">
+    <div style="max-width: 380px; display: flex; flex-direction: column; gap: 12px">
+      <a class="brand" href="/" aria-label="PM Parts"><img class="logo" src="/static/img/logo-inv.png" alt="PM"><span class="three parts">PARTS</span></a>
+      <p class="tag">LAPTOP PARTS · PM COMPUTER GROUP</p>
+      <p>PM Computer Group ရဲ့ Laptop Part ဆိုင် — Screen၊ Keyboard၊ Battery၊ Adapter၊ RAM၊ SSD နဲ့ Laptop Part အမျိုးမျိုး။ Tachileik · Kengtung · Taunggyi · Yangon ဆိုင်တွေမှာ တပ်ဆင်ပေးပါတယ်။</p>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <% if (settings.shop_address) { %><div><%= settings.shop_address %></div><% } %>
+      <% if (settings.shop_phone) { %><div>Tel <a href="tel:<%= settings.shop_phone.replace(/\s/g,'') %>"><%= settings.shop_phone %></a></div><% } %>
+      <% if (settings.shop_hours) { %><div><%= settings.shop_hours %></div><% } %>
+      <% (settings.contact_links || '').split('\n').map(s => s.trim()).filter(s => /^https?:\/\//.test(s)).forEach(function (l) { %>
+        <div><a href="<%= l %>" rel="noopener" target="_blank"><%= l.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] %></a></div>
+      <% }) %>
+    </div>
+    <div>
+      <h3>Payment</h3>
+      <div>PromptPay (THB)</div><div>KBZPay · Wave (MMK)</div><div>Cash at shop</div>
+    </div>
+  </div>
+  <div class="wrap copy">© <%= new Date().getFullYear() %> PM Parts · PM Computer Group</div>
+</footer>
+</body>
+</html>

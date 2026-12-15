@@ -1,0 +1,11 @@
+<form class="row" method="get" action="<%= action %>" style="align-items: flex-end; margin-bottom: 20px">
+  <nav class="tabs" aria-label="Period" style="margin: 0">
+    <a href="<%= action %>?range=this_month" class="<%= r.range === 'this_month' ? 'on' : '' %>">ဒီလ</a>
+    <a href="<%= action %>?range=last_month" class="<%= r.range === 'last_month' ? 'on' : '' %>">ပြီးခဲ့တဲ့လ</a>
+    <a href="<%= action %>?range=this_year" class="<%= r.range === 'this_year' ? 'on' : '' %>">ဒီနှစ်</a>
+  </nav>
+  <input type="hidden" name="range" value="custom">
+  <div class="field"><label for="from">မှ</label><input class="input" id="from" type="date" name="from" value="<%= r.from %>"></div>
+  <div class="field"><label for="to">ထိ</label><input class="input" id="to" type="date" name="to" value="<%= r.to %>"></div>
+  <button class="btn btn-sm" type="submit">ကြည့်မယ်</button>
+</form>

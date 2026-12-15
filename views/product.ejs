@@ -1,0 +1,75 @@
+<%- include('partials/head') %><%- include('partials/header') %>
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/catalog?cat=<%= p.category %>"><%= u.CATEGORIES[p.category] %></a> / <span style="color: var(--ink)"><%= p.name %></span></nav>
+  <div class="pd">
+    <div class="pd-media">
+      <div class="thumb">
+        <% if (p.image) { %><img src="<%= p.image %>" alt="<%= p.name %>">
+        <% } else { %><span style="opacity: .4"><svg viewBox="0 0 24 24" width="120" height="120" fill="none" stroke="#FF7B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><% } %>
+      </div>
+    </div>
+    <div class="pd-info">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <% if (p.track_stock) { %><span class="pill" style="<%= p.stock_qty > 0 ? 'background: var(--ok-bg); color: var(--ok)' : '' %>"><%= p.stock_qty > 0 ? 'In stock' : (p.allow_preorder ? 'Pre-order' : 'Out of stock') %></span><% } %>
+        <h1><%= p.name %></h1>
+        <table class="specs">
+          <% if (p.brand) { %><tr><th>Brand</th><td><%= p.brand %></td></tr><% } %>
+          <% if (p.part_no) { %><tr><th>Part No.</th><td><%= p.part_no %></td></tr><% } %>
+          <tr><th>Condition</th><td><%= u.CONDITIONS[p.condition] || p.condition %></td></tr>
+          <% if (p.warranty) { %><tr><th>Warranty</th><td><%= p.warranty %></td></tr><% } %>
+          <% if (p.compatible) { %><tr><th>Compatible</th><td><%- p.compatible.split('\n').map(s => s.trim()).filter(Boolean).map(s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])).join('<br>') %></td></tr><% } %>
+        </table>
+        <% if (p.description) { %><p class="muted" style="margin: 0; font-size: 16px"><%= p.description %></p><% } %>
+        <div class="price" id="price" data-base="<%= p.base_price === null ? '' : p.base_price %>"><%= p.base_price === null ? 'Ask for price' : u.baht(p.base_price) %></div>
+        <% if (p.base_price !== null && Number(settings.mmk_rate) > 0) { %><div class="quiet">≈ <%= u.kyat(p.base_price * Number(settings.mmk_rate)) %></div><% } %>
+      </div>
+      <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+
+      <% if (canBuy) { %>
+      <form action="/cart/add" method="post" enctype="multipart/form-data" id="buy" style="display: flex; flex-direction: column; gap: 22px">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="product_id" value="<%= p.id %>">
+        <% (p.options || []).forEach(function (g, gi) { %>
+          <fieldset><legend><%= g.name %></legend><div class="choices">
+            <% g.choices.forEach(function (c, ci) { %>
+              <label class="choice"><input type="radio" name="opt_<%= gi %>" value="<%= ci %>" data-add="<%= Number(c.add || 0) %>" <%= ci === 0 ? 'checked' : '' %>><span><%= c.label %><% if (Number(c.add)) { %> <small>+<%= u.baht(c.add) %></small><% } %></span></label>
+            <% }) %>
+          </div></fieldset>
+        <% }) %>
+        <% if (p.allow_photo) { %>
+          <div><div class="label">Upload photo <span class="quiet" style="font-weight: 400">· မျက်နှာ ထင်ရှားတဲ့ပုံ ပိုကောင်း</span></div>
+          <label class="upload"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required><span class="quiet">JPG / PNG · 10 MB အထိ</span></label></div>
+        <% } %>
+        <% if (p.allow_text) { %>
+          <div class="field"><label for="text">Custom text <span class="quiet" style="font-weight: 400">· <%= p.text_max %> လုံးအထိ</span></label>
+          <input class="input" id="text" name="text" maxlength="<%= p.text_max %>" placeholder="ဥပမာ · Happy Birthday Mya"></div>
+        <% } %>
+        <div class="row" style="align-items: center; gap: 16px">
+          <div class="qty" role="group" aria-label="အရေအတွက်">
+            <button type="button" data-step="-1" aria-label="လျှော့">−</button>
+            <input type="number" name="qty" id="qty" value="1" min="1" max="50" aria-label="အရေအတွက်">
+            <button type="button" data-step="1" aria-label="တိုး">+</button>
+          </div>
+          <button class="btn btn-orange" type="submit" style="flex: 1 1 220px; min-height: 52px">Add to Cart · <span id="total"><%= u.baht(p.base_price) %></span></button>
+        </div>
+      </form>
+      <% } else { %>
+        <div class="box">
+          <h2>Ask for price</h2>
+          <p class="muted" style="margin: 0">Laptop Model နဲ့ ဒီ Part ရဲ့ နာမည်ကို ပို့ပြီး ဈေးနဲ့ Stock မေးနိုင်ပါတယ်။</p>
+          <% if (settings.shop_phone) { %><a class="btn" href="tel:<%= settings.shop_phone.replace(/\s/g,'') %>">Call · <%= settings.shop_phone %></a><% } %>
+          <% (settings.contact_links || '').split('\n').map(s => s.trim()).filter(s => /^https?:\/\//.test(s)).forEach(function (l) { %>
+            <a class="btn btn-ghost" href="<%= l %>" rel="noopener" target="_blank"><%= l.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] %></a>
+          <% }) %>
+        </div>
+      <% } %>
+      <div class="info">
+        <% if (settings.production_days) { %><div>ပို့ချိန် <%= settings.production_days %></div><% } %>
+        <div>ဝယ်ခင် Laptop Model နဲ့ ကိုက်/မကိုက် မသေချာရင် ဆိုင်ကို အရင်မေးပါ</div>
+        <div>ဆိုင်မှာ လာယူ/တပ်ဆင် ဒါမှမဟုတ် ထိုင်း/မြန်မာ ဘက် ပို့ပေး</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/static/js/product.js"></script>
+<%- include('partials/footer') %>

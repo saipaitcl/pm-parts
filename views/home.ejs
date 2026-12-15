@@ -1,0 +1,64 @@
+<%- include('partials/head') %><%- include('partials/header') %>
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-text">
+      <span class="pill">PM Computer · Laptop Parts</span>
+      <h1>Laptop Part ရှာနေလား? <span>PM Parts</span> မှာ ရှာလိုက်</h1>
+      <p>Laptop Model ဒါမှမဟုတ် Part Number ရိုက်ရှာလိုက်ရုံပါပဲ — Screen၊ Keyboard၊ Battery၊ Adapter၊ RAM၊ SSD အစုံ။ ဆိုင်မှာ တပ်ဆင်ပေး ဒါမှမဟုတ် ပို့ပေးပါတယ်။</p>
+      <form class="search" action="/catalog" method="get" role="search" style="max-width: 560px">
+        <label for="hq" class="sr-only">Search parts</label>
+        <input id="hq" type="search" name="q" placeholder="ဥပမာ · Dell 5480 keyboard / HP 14 battery / 45W adapter">
+        <button class="btn btn-orange" type="submit">Search</button>
+      </form>
+      <div class="ticks"><span>✓ Model အလိုက် ရှာလို့ရ</span><span>✓ ဆိုင်မှာ တပ်ဆင်ပေး</span><span>✓ PromptPay · KBZPay · Wave</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section"><div class="wrap">
+  <div class="section-title"><h2>Shop by category</h2><p>အမျိုးအစား ရွေးပါ</p></div>
+  <div class="cards">
+    <a class="card" href="/catalog?cat=screen"><span class="icon-box"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#FF7B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><h3>Screen / LCD</h3><p>Laptop Screen၊ Touch Screen၊ LCD Cable</p><span class="go"><%= counts.screen ? counts.screen + ' items →' : 'View →' %></span></a>
+    <a class="card" href="/catalog?cat=keyboard"><span class="icon-box"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#FF7B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><h3>Keyboard</h3><p>US Layout၊ Backlight ပါ/မပါ၊ Palmrest Keyboard</p><span class="go"><%= counts.keyboard ? counts.keyboard + ' items →' : 'View →' %></span></a>
+    <a class="card" href="/catalog?cat=battery"><span class="icon-box"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#FF7B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><h3>Battery</h3><p>Original နဲ့ Replacement Battery</p><span class="go"><%= counts.battery ? counts.battery + ' items →' : 'View →' %></span></a>
+    <a class="card" href="/catalog?cat=charger"><span class="icon-box"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#FF7B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><h3>Adapter / Charger</h3><p>Dell၊ HP၊ Lenovo၊ Type-C Adapter</p><span class="go"><%= counts.charger ? counts.charger + ' items →' : 'View →' %></span></a>
+    <a class="card" href="/catalog?cat=ram"><span class="icon-box"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#FF7B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><h3>RAM</h3><p>DDR3 · DDR4 · DDR5 Laptop RAM</p><span class="go"><%= counts.ram ? counts.ram + ' items →' : 'View →' %></span></a>
+    <a class="card" href="/catalog?cat=ssd"><span class="icon-box"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#FF7B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><h3>SSD / HDD</h3><p>SATA SSD၊ NVMe M.2 SSD၊ HDD</p><span class="go"><%= counts.ssd ? counts.ssd + ' items →' : 'View →' %></span></a>
+    <a class="card" href="/catalog?cat=body"><span class="icon-box"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#FF7B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><h3>Hinge / Case</h3><p>Hinge၊ Top Cover၊ Bottom Case</p><span class="go"><%= counts.body ? counts.body + ' items →' : 'View →' %></span></a>
+    <a class="card" href="/catalog?cat=fan"><span class="icon-box"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#FF7B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><h3>Fan / Cooling</h3><p>CPU Fan၊ Heatsink</p><span class="go"><%= counts.fan ? counts.fan + ' items →' : 'View →' %></span></a>
+    <a class="card" href="/catalog?cat=board"><span class="icon-box"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#FF7B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><h3>Board / Port</h3><p>DC Jack၊ Charging Port၊ Board</p><span class="go"><%= counts.board ? counts.board + ' items →' : 'View →' %></span></a>
+  </div>
+</div></section>
+
+<% if (featured.length) { %>
+<section class="section band-white"><div class="wrap">
+  <div class="section-title"><h2>Popular Parts</h2><p>အရောင်းရဆုံး Part များ</p></div>
+  <div class="grid"><% featured.forEach(function (p) { %><%- include('partials/pcard', { p }) %><% }) %></div>
+  <div style="margin-top: 28px"><a class="btn btn-ghost" href="/catalog">View all →</a></div>
+</div></section>
+<% } %>
+
+<section class="section"><div class="wrap">
+  <div class="section-title"><h2>How to order</h2><p>Order မှာပုံ ၄ ဆင့်</p></div>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Search</h3><p>Laptop Model ဒါမှမဟုတ် Part Number နဲ့ ရှာပါ။ မသေချာရင် ဆိုင်ကို ဓာတ်ပုံပို့ပြီး မေးပါ။</p></div>
+    <div class="step"><b>2</b><h3>Add to cart</h3><p>လိုချင်တဲ့ Part ကို ခြင်းတောင်းထဲ ထည့်ပါ။</p></div>
+    <div class="step"><b>3</b><h3>Pay &amp; upload slip</h3><p>PromptPay၊ KBZPay၊ Wave နဲ့ လွှဲပြီး slip တင်ပါ။ ဝန်ထမ်းက အတည်ပြုပေးမယ်။</p></div>
+    <div class="step"><b>4</b><h3>Pick up or delivery</h3><p>ဆိုင်မှာ လာယူ/တပ်ဆင် ဒါမှမဟုတ် ထိုင်း/မြန်မာ ဘက် ပို့ပေး။</p></div>
+  </div>
+</div></section>
+
+<section class="section dark"><div class="wrap">
+  <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 16px">
+    <div class="kicker">NOT SURE WHICH PART?</div>
+    <h2>ဘယ် Part လဲ မသေချာရင် မေးလိုက်ပါ</h2>
+    <p style="margin: 0">Laptop အောက်ခြေက Model Sticker ဒါမှမဟုတ် Part ရဲ့ ဓာတ်ပုံပို့ပေးရင် ကိုက်ညီတဲ့ Part ကို ရှာပေးပါမယ်။</p>
+    <div class="row">
+      <% if (settings.shop_phone) { %><a class="btn btn-orange" href="tel:<%= settings.shop_phone.replace(/\s/g,'') %>">Call · <%= settings.shop_phone %></a><% } %>
+      <% (settings.contact_links || '').split('\n').map(s => s.trim()).filter(s => /^https?:\/\//.test(s)).forEach(function (l) { %>
+        <a class="btn btn-ghost" href="<%= l %>" rel="noopener" target="_blank"><%= l.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] %></a>
+      <% }) %>
+    </div>
+  </div>
+</div></section>
+<%- include('partials/footer') %>

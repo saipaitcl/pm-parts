@@ -1,0 +1,87 @@
+require('dotenv').config();
+const path = require('path');
+const express = require('express');
+const session = require('express-session');
+const PgSession = require('connect-pg-simple')(session);
+const helmet = require('helmet');
+const db = require('./db');
+const { migrate } = require('./migrate');
+const { csrf, PUBLIC_DIR } = require('./lib/security');
+const settingsLib = require('./lib/settings');
+const util = require('./lib/util');
+
+const app = express();
+const PORT = Number(process.env.PORT || 3000);
+const PROD = process.env.NODE_ENV === 'production';
+
+if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
+  console.error('Set SESSION_SECRET (32+ random characters) in .env');
+  process.exit(1);
+}
+
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, '..', 'views'));
+app.set('trust proxy', 1); // behind nginx
+
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:'],
+        styleSrc: ["'self'", 'https://fonts.googleapis.com'],
+        styleSrcAttr: ["'unsafe-inline'"], // small inline style="" attributes in templates
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+        scriptSrc: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+  })
+);
+
+app.use(express.urlencoded({ extended: false, limit: '200kb' }));
+app.use('/static', express.static(path.join(__dirname, '..', 'public'), { maxAge: PROD ? '7d' : 0 }));
+app.use('/uploads', express.static(PUBLIC_DIR, { maxAge: PROD ? '30d' : 0, index: false }));
+
+app.use(
+  session({
+    store: new PgSession({ pool: db.pool, createTableIfMissing: true }),
+    name: 'pmparts.sid',
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: 'lax', secure: PROD, maxAge: 1000 * 60 * 60 * 24 * 14 },
+  })
+);
+app.use(csrf);
+
+// Values every page can use.
+app.use(async (req, res, next) => {
+  try {
+    res.locals.settings = await settingsLib.getAll();
+    res.locals.u = util;
+    res.locals.path = req.path;
+    res.locals.cartCount = (req.session.cart || []).reduce((n, i) => n + i.qty, 0);
+    res.locals.user = req.session.user || null;
+    next();
+  } catch (e) {
+    next(e);
+  }
+});
+
+app.use('/admin', require('./routes/admin'));
+app.use('/', require('./routes/public'));
+
+app.use((req, res) => res.status(404).render('error', { title: 'မတွေ့ပါ', message: 'ဒီစာမျက်နှာ မရှိပါ။' }));
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).render('error', { title: 'အမှားဖြစ်သွားပါတယ်', message: 'ခဏနေ ပြန်စမ်းပါ။' });
+});
+
+migrate()
+  .then(() => app.listen(PORT, () => console.log(`PM Parts shop on :${PORT}`)))
+  .catch((e) => {
+    console.error('Startup failed:', e.message);
+    process.exit(1);
+  });

@@ -1,0 +1,10 @@
+<%- include('partials/head') %><%- include('partials/header') %>
+<div class="wrap">
+  <form class="box center-box" action="/track" method="get">
+    <h1 style="font-size: 28px">Order Tracking</h1>
+    <% if (notFound) { %><div class="alert" role="alert">Order <%= code %> not found</div><% } %>
+    <div class="field" style="width: 100%"><label for="code">Order number</label><input class="input" id="code" name="code" placeholder="PMP-261216-AB12" required></div>
+    <button class="btn btn-orange" type="submit">Track</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

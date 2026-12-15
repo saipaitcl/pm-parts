@@ -1,0 +1,11 @@
+<%- include('../partials/admin_top') %>
+<form class="box center-box" method="post" action="/admin/login" style="max-width: 420px">
+  <img src="/static/img/logo.png" alt="PM" style="height: 48px; width: auto">
+  <h1 style="font-size: 24px">PM Parts Admin</h1>
+  <% if (error) { %><div class="alert" role="alert" style="width: 100%"><%= error %></div><% } %>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="field" style="width: 100%; text-align: left"><label for="username">Username</label><input class="input" id="username" name="username" autocomplete="username" required></div>
+  <div class="field" style="width: 100%; text-align: left"><label for="password">Password</label><input class="input" id="password" type="password" name="password" autocomplete="current-password" required></div>
+  <button class="btn btn-orange btn-block" type="submit">Login</button>
+</form>
+<%- include('../partials/admin_bottom') %>

@@ -1,0 +1,21 @@
+<%- include('partials/head') %><%- include('partials/header') %>
+<div class="wrap">
+  <div class="box center-box">
+    <% if (fresh) { %>
+      <div style="width: 72px; height: 72px; border-radius: 999px; background: var(--ok-bg); display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#17663A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h1 style="font-size: 28px">Order received · Order ရပါပြီ</h1>
+      <p class="muted" style="margin: 0">ဝန်ထမ်းက slip ကို စစ်ပြီး ဖုန်း/LINE/Telegram နဲ့ ပြန်ဆက်သွယ်ပေးမယ်။ ဒီ Order နံပါတ်ကို မှတ်ထားပါ။</p>
+    <% } else { %><h1 style="font-size: 28px">Order Status</h1><% } %>
+    <div class="num" style="font-size: 22px; color: var(--orange-text)"><%= o.code %></div>
+    <span class="status-pill"><%= u.STATUSES[o.status] || o.status %></span>
+    <div style="width: 100%; text-align: left">
+      <% items.forEach(function (i) { %><div class="sum" style="padding: 6px 0"><span><%= i.product_name %> × <%= i.qty %><% if (i.preorder) { %> <small style="color: var(--warn)">(pre-order)</small><% } %></span><span class="num"><%= u.baht(i.unit_price * i.qty) %></span></div><% }) %>
+      <div class="sum"><span>Shipping</span><span class="num"><%= u.baht(o.shipping) %></span></div>
+      <div class="sum total"><span>Total</span><span class="price"><%= u.baht(o.total) %></span></div>
+    </div>
+    <p class="quiet" style="margin: 0"><%= u.DELIVERY[o.delivery] %> · <%= u.PAYMENT[o.payment] %></p>
+    <% if (['confirmed','printing','ready','shipped','completed'].includes(o.status)) { %><a class="btn btn-orange" href="/order/<%= o.code %>/receipt" target="_blank" rel="noopener">Receipt / ဘောင်ချာ</a><% } %>
+    <div class="row" style="justify-content: center"><a class="btn" href="/">Home</a><a class="btn btn-ghost" href="/catalog">Continue shopping</a></div>
+  </div>
+</div>
+<%- include('partials/footer') %>

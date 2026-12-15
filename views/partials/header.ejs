@@ -1,0 +1,21 @@
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="PM Parts — Home">
+      <img class="logo" src="/static/img/logo.png" alt="PM">
+      <span class="three parts">PARTS</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="/" class="<%= path === '/' ? 'on' : '' %>">Home</a>
+      <a href="/catalog" class="<%= path === '/catalog' ? 'on' : '' %>">All Parts</a>
+      <a href="/catalog?cat=screen">Screen</a>
+      <a href="/catalog?cat=keyboard">Keyboard</a>
+      <a href="/catalog?cat=battery">Battery</a>
+      <a href="/track" class="<%= path === '/track' ? 'on' : '' %>">Order Tracking</a>
+    </nav>
+    <a class="btn btn-orange cart-btn" href="/cart">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17.5" cy="19.5" r="1.5"/></svg>
+      Cart · <%= cartCount %>
+    </a>
+  </div>
+</header>
+<main>

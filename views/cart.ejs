@@ -1,0 +1,40 @@
+<%- include('partials/head') %><%- include('partials/header') %>
+<div class="wrap">
+  <div class="page-head"><h1>Cart</h1></div>
+  <% if (!lines.length) { %>
+    <div class="box center-box" style="margin-top: 0"><p class="muted" style="margin: 0">Your cart is empty · ခြင်းတောင်းထဲ ဘာမှ မရှိသေးပါ။</p><a class="btn btn-orange" href="/catalog">Shop now</a></div>
+  <% } else { %>
+  <div class="layout">
+    <div class="main-col"><div class="box">
+      <% lines.forEach(function (l) { %>
+        <div class="line">
+          <div class="thumb mini" <% if (l.p.color && !l.p.image) { %>style="background: <%= l.p.color %>"<% } %>><% if (l.p.image) { %><img src="<%= l.p.image %>" alt=""><% } %></div>
+          <div class="meta">
+            <strong><%= l.p.name %></strong>
+            <% if (l.label) { %><div><%= l.label %></div><% } %>
+            <% if (l.text) { %><div>စာ · “<%= l.text %>”</div><% } %>
+            <% if (l.photo) { %><div>ဓာတ်ပုံ တင်ပြီး ✓</div><% } %>
+            <% if (l.preorder) { %><div style="color: var(--warn)">Pre-order — stock မလောက်လို့ မှာပေးရမယ်</div><% } %>
+            <div class="num" style="color: var(--ink); font-size: 15px"><%= u.baht(l.unit) %> × <%= l.qty %></div>
+          </div>
+          <form method="post" action="/cart/update" class="inline-form">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="index" value="<%= l.index %>">
+            <label class="sr-only" for="q<%= l.index %>">အရေအတွက်</label>
+            <input class="input" id="q<%= l.index %>" type="number" name="qty" min="1" max="50" value="<%= l.qty %>">
+            <button class="btn btn-sm btn-ghost" name="action" value="qty">Update</button>
+            <button class="btn btn-sm btn-ghost" name="action" value="remove" aria-label="<%= l.p.name %> ဖယ်ရန်">Remove</button>
+          </form>
+        </div>
+      <% }) %>
+    </div></div>
+    <aside class="side-col"><div class="box">
+      <h2>Summary</h2>
+      <div class="sum total"><span>Subtotal</span><span class="price"><%= u.baht(subtotal) %></span></div>
+      <p class="quiet" style="margin: 0">ပို့ခကို နောက်တစ်ဆင့်မှာ တွက်ပေးမယ်</p>
+      <a class="btn btn-orange btn-block" href="/checkout">Checkout</a>
+      <a class="btn btn-ghost btn-block" href="/catalog">Continue shopping</a>
+    </div></aside>
+  </div>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

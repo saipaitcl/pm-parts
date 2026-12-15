@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pmparts
+      POSTGRES_USER: pmparts
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pmparts -d pmparts"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://pmparts:${DB_PASSWORD}@db:5432/pmparts
+      NODE_ENV: production
+      UPLOAD_DIR: /app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/uploads
+    # Only reachable from the VPS itself; nginx forwards the subdomain to it.
+    ports:
+      - "127.0.0.1:3030:3000"
+
+volumes:
+  pgdata:
+  uploads:

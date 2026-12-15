@@ -1,0 +1,50 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #ECEAE5; color: #16191D; font-family: 'Noto Sans Myanmar', 'Space Grotesk', system-ui, sans-serif; line-height: 1.5; }
+.toolbar { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 14px; flex-wrap: wrap; }
+.toolbar button, .toolbar a { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 2px solid #16191D; background: #fff; color: #16191D; font: inherit; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+.toolbar button { background: #FF7B00; border-color: #FF7B00; color: #fff; }
+.toolbar a.on { background: #16191D; color: #fff; }
+.voucher { background: #fff; margin: 0 auto 40px; box-shadow: 0 4px 24px rgba(0,0,0,.08); }
+.num, .r, .meta strong, .totals span:last-child { font-family: 'Space Grotesk', 'Noto Sans Myanmar', sans-serif; }
+/* A5 */
+.size-a5 .voucher { width: 148mm; min-height: 210mm; padding: 12mm; font-size: 11pt; }
+.v-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 3px solid #16191D; padding-bottom: 10px; }
+.brand { display: flex; align-items: flex-end; gap: 6px; }
+.brand .printer { height: 44px; } .brand .logo { height: 38px; } .brand .three { font-family: 'Russo One', sans-serif; font-size: 34px; line-height: 38px; color: #FF7B00; }
+.shop { text-align: right; font-size: 9pt; color: #4A4741; }
+.shop .tag { font-family: 'Russo One', sans-serif; letter-spacing: .06em; color: #16191D; font-size: 9pt; }
+.v-title { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px; }
+.v-title h1 { font-size: 15pt; margin: 0; } .v-title h1 span { font-family: 'Space Grotesk', sans-serif; font-size: 10pt; color: #6B6760; font-weight: 500; margin-left: 6px; }
+.stamp { border: 3px solid; border-radius: 8px; padding: 2px 12px; font-weight: 700; font-family: 'Space Grotesk', 'Noto Sans Myanmar', sans-serif; transform: rotate(-6deg); }
+.stamp.paid { color: #17663A; } .stamp.due { color: #B04E00; } .stamp.void { color: #B42318; }
+.meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-bottom: 12px; font-size: 10pt; }
+.meta span { display: block; color: #6B6760; font-size: 8.5pt; } .meta small { display: block; color: #4A4741; }
+.items { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.items th { text-align: left; border-bottom: 2px solid #16191D; padding: 6px 4px; font-size: 9pt; }
+.items td { border-bottom: 1px solid #E3E0DA; padding: 6px 4px; vertical-align: top; }
+.items small { display: block; color: #6B6760; font-size: 8.5pt; }
+.r { text-align: right; white-space: nowrap; }
+.totals { margin: 10px 0 0 auto; width: 60%; font-size: 10.5pt; }
+.totals div { display: flex; justify-content: space-between; padding: 3px 0; }
+.totals .grand { border-top: 2px solid #16191D; margin-top: 4px; padding-top: 6px; font-weight: 700; font-size: 13pt; }
+.totals .grand span:last-child { color: #C25700; }
+.totals .mmk, .totals .pay { color: #4A4741; font-size: 9.5pt; }
+.v-foot { margin-top: 18px; border-top: 1px dashed #C9C6C0; padding-top: 10px; text-align: center; font-size: 10pt; }
+.v-foot p { margin: 4px 0; } .v-foot .small { font-size: 8.5pt; color: #6B6760; }
+/* 80 mm thermal roll */
+.size-80mm .voucher { width: 80mm; padding: 4mm; font-size: 9pt; box-shadow: none; }
+.size-80mm .v-head { flex-direction: column; align-items: center; text-align: center; }
+.size-80mm .shop { text-align: center; }
+.size-80mm .brand .printer { height: 34px; } .size-80mm .brand .logo { height: 28px; } .size-80mm .brand .three { font-size: 24px; line-height: 28px; }
+.size-80mm .v-title h1 { font-size: 11pt; } .size-80mm .v-title h1 span { display: none; }
+.size-80mm .meta { grid-template-columns: 1fr; font-size: 8.5pt; }
+.size-80mm .items { font-size: 8.5pt; } .size-80mm .items th:first-child, .size-80mm .items td:first-child { display: none; }
+.size-80mm .totals { width: 100%; font-size: 9pt; } .size-80mm .totals .grand { font-size: 11pt; }
+.size-80mm .stamp { font-size: 9pt; padding: 1px 8px; }
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .voucher { margin: 0; box-shadow: none; }
+  .size-a5 { } 
+}
+@page { margin: 0; }
