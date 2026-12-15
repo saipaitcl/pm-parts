@@ -4,8 +4,7 @@
   <div class="pd">
     <div class="pd-media">
       <div class="thumb">
-        <% if (p.image) { %><img src="<%= p.image %>" alt="<%= p.name %>">
-        <% } else { %><span style="opacity: .4"><svg viewBox="0 0 24 24" width="120" height="120" fill="none" stroke="#FF7B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><% } %>
+        <img src="<%= u.partImage(p) %>" alt="<%= p.name %>" class="<%= p.image || p.bo_image ? '' : 'cat-art' %>">
       </div>
     </div>
     <div class="pd-info">
@@ -20,8 +19,14 @@
           <% if (p.compatible) { %><tr><th>Compatible</th><td><%- p.compatible.split('\n').map(s => s.trim()).filter(Boolean).map(s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])).join('<br>') %></td></tr><% } %>
         </table>
         <% if (p.description) { %><p class="muted" style="margin: 0; font-size: 16px"><%= p.description %></p><% } %>
-        <div class="price" id="price" data-base="<%= p.base_price === null ? '' : p.base_price %>"><%= p.base_price === null ? 'Ask for price' : u.baht(p.base_price) %></div>
-        <% if (p.base_price !== null && Number(settings.mmk_rate) > 0) { %><div class="quiet">≈ <%= u.kyat(p.base_price * Number(settings.mmk_rate)) %></div><% } %>
+        <% const ky = u.kyatPrice(p, settings.mmk_rate); %>
+        <div class="price" id="price" data-base="<%= p.base_price === null ? '' : p.base_price %>"><%= p.base_price !== null ? u.baht(p.base_price) : (ky ? u.kyat(ky) : 'Ask for price') %></div>
+        <% if (p.base_price !== null && ky) { %><div class="quiet" style="font-size: 16px"><%= u.kyat(ky) %></div><% } %>
+        <% const shops = (p.stock_by_shop || []).filter(x => x.qty > 0); if (shops.length) { %>
+          <div class="shop-stock"><span class="quiet">ဆိုင်အလိုက် Stock</span>
+            <% shops.forEach(function (x) { %><span class="chip"><%= u.SHOPS[x.shop] || x.shop %> · <%= x.qty %></span><% }) %>
+          </div>
+        <% } %>
       </div>
       <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
 
@@ -55,7 +60,7 @@
       </form>
       <% } else { %>
         <div class="box">
-          <h2>Ask for price</h2>
+          <h2><%= p.base_price === null && u.kyatPrice(p, settings.mmk_rate) ? 'Order by chat / phone' : 'Ask for price' %></h2>
           <p class="muted" style="margin: 0">Laptop Model နဲ့ ဒီ Part ရဲ့ နာမည်ကို ပို့ပြီး ဈေးနဲ့ Stock မေးနိုင်ပါတယ်။</p>
           <% if (settings.shop_phone) { %><a class="btn" href="tel:<%= settings.shop_phone.replace(/\s/g,'') %>">Call · <%= settings.shop_phone %></a><% } %>
           <% (settings.contact_links || '').split('\n').map(s => s.trim()).filter(s => /^https?:\/\//.test(s)).forEach(function (l) { %>

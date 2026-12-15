@@ -1,16 +1,16 @@
 <div class="pcard">
   <a class="thumb" href="/p/<%= p.slug %>" aria-label="<%= p.name %>">
-    <% if (p.image) { %><img src="<%= p.image %>" alt="" loading="lazy">
-    <% } else { %><span style="opacity: .45"><svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="#FF7B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17z"/></svg></span><% } %>
+    <img src="<%= u.partImage(p) %>" alt="" loading="lazy" class="<%= p.image || p.bo_image ? '' : 'cat-art' %>">
     <% if (p.track_stock) { %><span class="badge <%= p.stock_qty > 0 ? 'ok' : 'pre' %>"><%= p.stock_qty > 0 ? 'In stock' : (p.allow_preorder ? 'Pre-order' : 'Out of stock') %></span><% } %>
   </a>
   <div class="quiet" style="font-size: 13px"><%= [p.brand, u.CONDITIONS[p.condition]].filter(Boolean).join(' · ') %></div>
   <h3><%= p.name %></h3>
   <% if (p.part_no) { %><div class="quiet" style="font-size: 13px">P/N <%= p.part_no %></div><% } %>
   <% if (p.short_note) { %><div class="quiet"><%= p.short_note %></div><% } %>
-  <div class="price" style="font-size: 18px; <%= p.base_price === null ? 'color: var(--muted)' : '' %>">
-    <%= p.base_price === null ? 'Ask for price' : ((p.options || []).some(g => g.choices.some(c => Number(c.add) > 0)) ? 'from ' + u.baht(p.base_price) : u.baht(p.base_price)) %>
-    <% if (p.base_price !== null && Number(settings.mmk_rate) > 0) { %><div class="quiet" style="font-size: 13px; font-weight: 400">≈ <%= u.kyat(p.base_price * Number(settings.mmk_rate)) %></div><% } %>
+  <% const ky = u.kyatPrice(p, settings.mmk_rate); %>
+  <div class="price" style="font-size: 18px; <%= p.base_price === null && !ky ? 'color: var(--muted)' : '' %>">
+    <%= p.base_price !== null ? u.baht(p.base_price) : (ky ? u.kyat(ky) : 'Ask for price') %>
+    <% if (p.base_price !== null && ky) { %><div class="quiet" style="font-size: 13px; font-weight: 400"><%= u.kyat(ky) %></div><% } %>
   </div>
   <a class="btn btn-sm" href="/p/<%= p.slug %>"><%= p.base_price === null ? 'Ask price' : 'View' %></a>
 </div>

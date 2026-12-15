@@ -2,6 +2,14 @@
 <p><a href="/admin/products">← ပစ္စည်းများ</a></p>
 <h1 style="font-size: 28px; margin: 8px 0 20px"><%= p.id ? p.name : 'Part အသစ်' %></h1>
 <% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
+<% if (p.bo_item_id) { %>
+<div class="box" style="margin-bottom: 16px; border-color: var(--orange)">
+  <strong>Back Office နဲ့ ချိတ်ထားတယ်</strong> · item #<%= p.bo_item_id %> · <span class="quiet"><%= p.bo_name %></span><br>
+  ဈေး <strong><%= p.base_price === null ? '—' : u.baht(p.base_price) %></strong><% if (p.price_mmk) { %> / <strong><%= u.kyat(p.price_mmk) %></strong><% } %> ·
+  Stock <strong><%= p.stock_qty %></strong> (<%= (p.stock_by_shop || []).map(x => (u.SHOPS[x.shop] || x.shop) + ' ' + x.qty).join(', ') || 'မရှိ' %>)
+  <div class="quiet" style="margin-top: 6px">ဈေး၊ Stock၊ ပုံ (ဒီမှာ ပုံမတင်ရင်) ကို pmbusiness.cloud Back Office မှာ ပြင်ပါ — ၅ မိနစ်အတွင်း ဒီမှာ ပြောင်းပါမယ်။ ဒီမှာ သိမ်းလိုက်ရင် နာမည်/အမျိုးအစားကို Back Office နာမည်နဲ့ ပြန်မလဲတော့ပါ။</div>
+</div>
+<% } %>
 <form class="box" method="post" action="/admin/products/save" enctype="multipart/form-data">
   <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= p.id || '' %>">
   <div class="form-grid">
@@ -14,7 +22,7 @@
     <div class="field"><label for="kind">ရောင်းပုံ</label><select id="kind" name="kind">
       <option value="retail" <%= p.kind !== 'quote' ? 'selected' : '' %>>Online ဝယ်လို့ရ</option>
       <option value="quote" <%= p.kind === 'quote' ? 'selected' : '' %>>ဈေးမေးရန်သာ</option></select></div>
-    <div class="field"><label for="base_price">ရောင်းဈေး (฿) — မဖြည့်ရင် "ဈေးမေးရန်"</label><input class="input" id="base_price" name="base_price" type="number" min="0" step="0.01" value="<%= p.base_price === null || p.base_price === undefined ? '' : Number(p.base_price) %>"></div>
+    <div class="field"><label for="base_price">ရောင်းဈေး (฿) — မဖြည့်ရင် "ဈေးမေးရန်"</label><input class="input" id="base_price" name="base_price" type="number" min="0" step="0.01" <%= p.bo_item_id ? 'readonly' : '' %> value="<%= p.base_price === null || p.base_price === undefined ? '' : Number(p.base_price) %>"></div>
     <div class="field"><label for="cost_price">ဝယ်ဈေး / ယူနစ် (฿) — Owner သာ မြင်ရ</label><input class="input" id="cost_price" name="cost_price" type="number" min="0" step="0.01" value="<%= p.cost_price === null || p.cost_price === undefined ? '' : Number(p.cost_price) %>"></div>
     <div class="field"><label for="short_note">အတိုချုပ် (ကတ်ပေါ်မှာ ပြ)</label><input class="input" id="short_note" name="short_note" value="<%= p.short_note || '' %>" placeholder="US Layout · Backlight"></div>
     <div class="field"><label for="sort">စီစဉ် နံပါတ် (သေးရင် ရှေ့)</label><input class="input" id="sort" name="sort" type="number" value="<%= p.sort || 100 %>"></div>
@@ -26,12 +34,12 @@
     <textarea id="options" name="options" rows="2" placeholder="Backlight: မပါ=0 | ပါ=150"><%= optionsText %></textarea></div>
   <div class="form-grid">
     <label class="check"><input type="checkbox" name="track_stock" <%= p.track_stock ? 'checked' : '' %>> Stock ခြေရာခံ</label>
-    <div class="field"><label for="stock_qty">Stock အရေအတွက်</label><input class="input" id="stock_qty" name="stock_qty" type="number" min="0" value="<%= p.stock_qty || 0 %>"></div>
+    <div class="field"><label for="stock_qty">Stock အရေအတွက်</label><input class="input" id="stock_qty" name="stock_qty" type="number" min="0" <%= p.bo_item_id ? 'readonly' : '' %> value="<%= p.stock_qty || 0 %>"></div>
     <label class="check"><input type="checkbox" name="allow_preorder" <%= p.allow_preorder ? 'checked' : '' %>> Stock ကုန်ရင် pre-order လက်ခံ</label>
     <label class="check"><input type="checkbox" name="featured" <%= p.featured ? 'checked' : '' %>> Home မှာ ပြ (Popular)</label>
     <label class="check"><input type="checkbox" name="active" <%= p.active ? 'checked' : '' %>> Website မှာ ပြ</label>
   </div>
-  <div class="field"><label for="image">Part ပုံ (JPG / PNG / WEBP)</label><% if (p.image) { %><img src="<%= p.image %>" alt="" style="width: 140px; border-radius: 10px"><% } %><input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp"></div>
+  <div class="field"><label for="image">Part ပုံ (JPG / PNG / WEBP)</label><img src="<%= u.partImage(p) %>" alt="" style="width: 140px; border-radius: 10px"><input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp"></div>
   <div><button class="btn btn-orange" type="submit">သိမ်းမယ်</button></div>
 </form>
 <%- include('../partials/admin_bottom') %>

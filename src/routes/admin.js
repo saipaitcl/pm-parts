@@ -7,6 +7,7 @@ const db = require('../db');
 const settingsLib = require('../lib/settings');
 const { checkCsrf, uploadSingle, fileUrl, requireLogin, requireOwner, PRIVATE_DIR } = require('../lib/security');
 const { partSearch } = require('../lib/search');
+const bosync = require('../lib/bosync');
 const { STATUSES, CATEGORIES, CONDITIONS, slugify, orderCode, unitPrice, PAYMENT, VOUCHER_SQL } = require('../lib/util');
 const report = require('../lib/report');
 
@@ -197,6 +198,14 @@ router.post('/products/save', requireOwner, uploadSingle('image'), checkCsrf, as
       return res.status(400).render('admin/product_form', { title: 'ပစ္စည်း', p: { ...p, id }, optionsText: b.options || '', error: 'နာမည် ဖြည့်ပါ' });
     }
     const image = fileUrl(req.file);
+    const linked = id ? await db.one('SELECT bo_item_id, base_price, stock_qty, track_stock, allow_preorder FROM products WHERE id = $1 AND bo_item_id IS NOT NULL', [id]) : null;
+    if (linked) {
+      // price and stock come from the Back Office; "show on website" becomes the admin's hide switch
+      p.base_price = linked.base_price === null ? null : Number(linked.base_price);
+      p.stock_qty = linked.stock_qty;
+      p.track_stock = true;
+      await db.query('UPDATE products SET name_locked = TRUE, admin_hidden = $1 WHERE id = $2', [!p.active, id]);
+    }
     const vals = [p.name, p.category, p.kind, p.short_note, p.description, p.base_price, JSON.stringify(p.options), p.allow_text,
       p.text_max, p.allow_photo, p.track_stock, p.stock_qty, p.allow_preorder, p.color, p.featured, p.active, p.sort, p.cost_price];
     if (id) {
@@ -220,6 +229,22 @@ router.post('/products/save', requireOwner, uploadSingle('image'), checkCsrf, as
 });
 
 // ---------- settings ----------
+// ---------- Back Office sync ----------
+router.get('/sync', requireOwner, async (req, res, next) => {
+  try {
+    const counts = await db.many(
+      `SELECT category, count(*)::int AS n, count(*) FILTER (WHERE active)::int AS shown,
+              count(*) FILTER (WHERE active AND base_price IS NOT NULL)::int AS priced,
+              count(*) FILTER (WHERE active AND stock_qty > 0)::int AS instock
+         FROM products WHERE bo_item_id IS NOT NULL GROUP BY category ORDER BY category`);
+    res.render('admin/sync', { title: 'Back Office Sync', st: bosync.getStatus(), counts, done: req.query.done === '1' });
+  } catch (e) { next(e); }
+});
+
+router.post('/sync', requireOwner, checkCsrf, async (req, res, next) => {
+  try { await bosync.run(); res.redirect('/admin/sync?done=1'); } catch (e) { next(e); }
+});
+
 router.get('/settings', requireOwner, (req, res) => {
   res.render('admin/settings', { title: 'Settings', fields: settingsLib.FIELDS, saved: req.query.saved === '1' });
 });

@@ -26,6 +26,8 @@ services:
         condition: service_healthy
     volumes:
       - uploads:/app/uploads
+      # Back Office export (deploy/bo_export.py writes it every 5 minutes)
+      - ./bo-sync:/bo-sync:ro
     # Only reachable from the VPS itself; nginx forwards the subdomain to it.
     ports:
       - "127.0.0.1:3030:3000"

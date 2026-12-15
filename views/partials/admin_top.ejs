@@ -9,6 +9,7 @@
   <% if (user.role === 'owner') { %>
     <a href="/admin/reports" class="<%= path.startsWith('/reports') ? 'on' : '' %>">Profit &amp; Loss</a>
     <a href="/admin/ledger" class="<%= path === '/ledger' ? 'on' : '' %>">ငွေစာရင်း</a>
+    <a href="/admin/sync" class="<%= path === '/sync' ? 'on' : '' %>">Back Office</a>
     <a href="/admin/settings" class="<%= path === '/settings' ? 'on' : '' %>">Settings</a>
     <a href="/admin/users" class="<%= path === '/users' ? 'on' : '' %>">ဝန်ထမ်း</a>
   <% } %>

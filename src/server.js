@@ -9,6 +9,7 @@ const { migrate } = require('./migrate');
 const { csrf, PUBLIC_DIR } = require('./lib/security');
 const settingsLib = require('./lib/settings');
 const util = require('./lib/util');
+const bosync = require('./lib/bosync');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -43,6 +44,17 @@ app.use(
 app.use(express.urlencoded({ extended: false, limit: '200kb' }));
 app.use('/static', express.static(path.join(__dirname, '..', 'public'), { maxAge: PROD ? '7d' : 0 }));
 app.use('/uploads', express.static(PUBLIC_DIR, { maxAge: PROD ? '30d' : 0, index: false }));
+
+// Back Office photos (mounted read-only). Only a file that an active synced product uses is served.
+const BO_DIRS = { uploads: process.env.BO_UPLOADS || '/bo/uploads', items: process.env.BO_ITEMS || '/bo/items' };
+app.get('/bo-img/:dir(uploads|items)/:file', async (req, res, next) => {
+  try {
+    const f = req.params.file;
+    if (!/^[A-Za-z0-9._-]+\.(jpe?g|png|webp)$/i.test(f)) return next();
+    if (!(await bosync.allowedImage(`/bo-img/${req.params.dir}/${f}`))) return next();
+    res.sendFile(path.join(BO_DIRS[req.params.dir], f), { maxAge: PROD ? '1d' : 0, dotfiles: 'deny' }, (err) => { if (err) next(); });
+  } catch (e) { next(e); }
+});
 
 app.use(
   session({
@@ -80,7 +92,7 @@ app.use((err, req, res, next) => {
 });
 
 migrate()
-  .then(() => app.listen(PORT, () => console.log(`PM Parts shop on :${PORT}`)))
+  .then(() => { app.listen(PORT, () => console.log(`PM Parts shop on :${PORT}`)); bosync.start(); })
   .catch((e) => {
     console.error('Startup failed:', e.message);
     process.exit(1);

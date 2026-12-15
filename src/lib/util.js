@@ -20,6 +20,9 @@ const CONDITIONS = {
   refurb: 'Refurbished',
 };
 
+// Back Office shop codes -> names customers know
+const SHOPS = { SC: 'Kengtung WH', KT: 'Kengtung', PL: 'Tachileik Parlyan', SS: 'Tachileik San Sai', TGI: 'Taunggyi', YGN36: 'Yangon PM 36', SKT: 'Yangon Seit Kan Tar' };
+
 const BRANDS = ['Dell', 'HP', 'Lenovo', 'Asus', 'Acer', 'Apple', 'MSI', 'Toshiba', 'Samsung', 'Microsoft', 'Huawei', 'Other'];
 
 const STATUSES = {
@@ -74,4 +77,16 @@ function unitPrice(product, choiceIdx) {
 // SQL expression for the next voucher number, e.g. V2612-0007 (year-month in Myanmar time + running number).
 const VOUCHER_SQL = "'V' || to_char(now() AT TIME ZONE 'Asia/Yangon', 'YYMM') || '-' || lpad(nextval('voucher_seq')::text, 4, '0')";
 
-module.exports = { VOUCHER_SQL, CATEGORIES, CONDITIONS, BRANDS, STATUSES, DELIVERY, PAYMENT, baht, kyat, orderCode, slugify, unitPrice };
+// Picture for a part: own upload, else Back Office photo, else the category drawing.
+function partImage(p) {
+  return p.image || p.bo_image || `/static/img/cat/${CATEGORIES[p.category] ? p.category : 'other'}.svg`;
+}
+
+// Kyat price to show: Back Office kyat price, else baht x rate.
+function kyatPrice(p, rate) {
+  if (p.price_mmk !== null && p.price_mmk !== undefined && Number(p.price_mmk) > 0) return Number(p.price_mmk);
+  if (p.base_price !== null && p.base_price !== undefined && Number(rate) > 0) return Number(p.base_price) * Number(rate);
+  return null;
+}
+
+module.exports = { SHOPS, partImage, kyatPrice, VOUCHER_SQL, CATEGORIES, CONDITIONS, BRANDS, STATUSES, DELIVERY, PAYMENT, baht, kyat, orderCode, slugify, unitPrice };

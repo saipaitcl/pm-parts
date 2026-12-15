@@ -2,7 +2,7 @@
 <h1 style="font-size: 28px; margin-bottom: 20px">Dashboard</h1>
 <div class="stats">
   <a class="stat" href="/admin/orders?status=checking" style="text-decoration: none"><div class="quiet">ငွေစစ်ရန်</div><div class="n" style="color: var(--warn)"><%= counts.checking || 0 %></div></a>
-  <a class="stat" href="/admin/orders?status=confirmed" style="text-decoration: none"><div class="quiet">Print ထုတ်ရန်</div><div class="n"><%= (counts.confirmed || 0) %></div></a>
+  <a class="stat" href="/admin/orders?status=confirmed" style="text-decoration: none"><div class="quiet">ပြင်ဆင်ရန်</div><div class="n"><%= (counts.confirmed || 0) %></div></a>
   <a class="stat" href="/admin/orders?status=printing" style="text-decoration: none"><div class="quiet">ပြင်ဆင်နေဆဲ</div><div class="n"><%= counts.printing || 0 %></div></a>
   <a class="stat" href="/admin/orders?status=ready" style="text-decoration: none"><div class="quiet">ပို့/လာယူရန်</div><div class="n"><%= counts.ready || 0 %></div></a>
   <div class="stat"><div class="quiet">ယနေ့ · <%= today.n %> orders</div><div class="n"><%= u.baht(today.sum) %></div></div>

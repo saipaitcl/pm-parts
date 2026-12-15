@@ -1,0 +1,10 @@
+{"exported_at": "2026-12-16T00:00:00+00:00", "items": [
+ {"id": 2011, "name": "Laptop Ram DDR3 1600 MHz 8 GB", "bo_category_id": 9, "bo_category": "RAM", "brand": "", "condition": "new", "model": "", "price_thb": 1200, "price_mmk": 50000, "image": null, "stock": [{"shop": "PL", "city": "Tachileik", "qty": 3}, {"shop": "KT", "city": "Kengtung", "qty": 5}], "code": ""},
+ {"id": 900001, "name": "Desktop Ram DDR4 8GB TEST", "bo_category_id": 9, "bo_category": "RAM", "brand": "", "condition": "new", "model": "", "price_thb": 0, "price_mmk": 100, "image": null, "stock": [], "code": ""},
+ {"id": 3116, "name": "Dell YRDD6 Battery", "bo_category_id": 22, "bo_category": "Laptop Battery / Charger", "brand": "Dell", "condition": "new", "model": "YRDD6", "price_thb": 0, "price_mmk": 120000, "image": "/uploads/test-battery.jpg", "stock": [{"shop": "SS", "city": "Tachileik", "qty": 2}], "code": ""},
+ {"id": 900002, "name": "Hypro UPS Battery TEST", "bo_category_id": 22, "bo_category": "Laptop Battery / Charger", "brand": "", "condition": "new", "model": "", "price_thb": 0, "price_mmk": 1, "image": null, "stock": [], "code": ""},
+ {"id": 2282, "name": "HP Adapter4.5 x 3.0 65W", "bo_category_id": 22, "bo_category": "Laptop Battery / Charger", "brand": "HP Adapter", "condition": "new", "model": "", "price_thb": 0, "price_mmk": 65000, "image": null, "stock": [{"shop": "TGI", "city": "Taunggyi", "qty": 4}], "code": ""},
+ {"id": 900003, "name": "Logitech Mouse TEST", "bo_category_id": 7, "bo_category": "Accessories", "brand": "Logitech", "condition": "new", "model": "", "price_thb": 150, "price_mmk": 0, "image": null, "stock": [], "code": ""},
+ {"id": 2156, "name": "LCDPin 30 14\" TEST", "bo_category_id": 7, "bo_category": "Accessories", "brand": "", "condition": "new", "model": "", "price_thb": 0, "price_mmk": 220000, "image": null, "stock": [{"shop": "YGN36", "city": "Yangon", "qty": 7}], "code": ""},
+ {"id": 900004, "name": "Mystery Laptop Battery TEST", "bo_category_id": 22, "bo_category": "Laptop Battery / Charger", "brand": "", "condition": "second", "model": "", "price_thb": 0, "price_mmk": 0, "image": null, "stock": [], "code": ""}
+]}
