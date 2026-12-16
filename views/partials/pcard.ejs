@@ -12,5 +12,5 @@
     <%= p.base_price !== null ? u.baht(p.base_price) : (ky ? u.kyat(ky) : 'Ask for price') %>
     <% if (p.base_price !== null && ky) { %><div class="quiet" style="font-size: 13px; font-weight: 400"><%= u.kyat(ky) %></div><% } %>
   </div>
-  <a class="btn btn-sm" href="/p/<%= p.slug %>"><%= p.base_price === null ? 'Ask price' : 'View' %></a>
+  <a class="btn btn-sm" href="/p/<%= p.slug %>"><%= p.base_price === null && !ky ? 'Ask price' : 'View' %></a>
 </div>
