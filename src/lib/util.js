@@ -89,7 +89,7 @@ function unitPrice(product, choiceIdx) {
 const VOUCHER_SQL = "'V' || to_char(now() AT TIME ZONE 'Asia/Yangon', 'YYMM') || '-' || lpad(nextval('voucher_seq')::text, 4, '0')";
 
 // Category pictures that are photos instead of the drawings
-const CAT_ART = { screen: '/static/img/cat/screen.webp?v=2' };
+const CAT_ART = { screen: '/static/img/cat/screen.webp?v=3' };
 
 // Picture for a part: own upload, else Back Office photo, else the category drawing.
 function partImage(p) {
