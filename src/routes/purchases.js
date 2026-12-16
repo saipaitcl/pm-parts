@@ -12,7 +12,7 @@ router.use(requireLogin, requireOwner);
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Yangon' });
 const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
-const PAY_METHODS = { cash: PAYMENT.cash, kbzpay: PAYMENT.kbzpay, wave: PAYMENT.wave, bank: PAYMENT.bank, internal: 'Internal (SC စာရင်း)' };
+const PAY_METHODS = { cash: PAYMENT.cash, kbzpay: PAYMENT.kbzpay, wave: PAYMENT.wave, bank: PAYMENT.bank, internal: 'Internal (SC account)' };
 
 router.get('/', async (req, res, next) => {
   try {
@@ -23,7 +23,7 @@ router.get('/', async (req, res, next) => {
          FROM purchases p LEFT JOIN suppliers s ON s.id = p.supplier_id
         ORDER BY p.purchase_date DESC, p.id DESC LIMIT 200`);
     const owed = rows.reduce((a, r) => a + Math.max(0, Number(r.total) - Number(r.paid)), 0);
-    res.render('admin/purchases', { title: 'ဝယ်ယူမှု', rows, owed });
+    res.render('admin/purchases', { title: 'Purchases', rows, owed });
   } catch (e) { next(e); }
 });
 
@@ -31,7 +31,7 @@ router.get('/new', async (req, res, next) => {
   try {
     const products = await db.many('SELECT id, name, category, cost_price, stock_qty FROM products ORDER BY category, name');
     const suppliers = await db.many('SELECT * FROM suppliers ORDER BY internal DESC, name');
-    res.render('admin/purchase_form', { title: 'ဝယ်ယူမှု အသစ်', products, suppliers, PAY_METHODS, today: today(), error: req.query.e || '' });
+    res.render('admin/purchase_form', { title: 'New purchase', products, suppliers, PAY_METHODS, today: today(), error: req.query.e || '' });
   } catch (e) { next(e); }
 });
 
@@ -45,10 +45,10 @@ router.post('/', checkCsrf, async (req, res, next) => {
     for (let i = 0; i < pids.length; i++) {
       const pid = Number(pids[i]), qty = parseInt(qtys[i], 10) || 0, cost = Number(costs[i]);
       if (!pid || qty <= 0) continue;
-      if (!(cost >= 0) || costs[i] === '') return back('ဝယ်ဈေး ဖြည့်ပါ');
+      if (!(cost >= 0) || costs[i] === '') return back('Enter the cost');
       lines.push({ pid, qty: Math.min(qty, 100000), cost });
     }
-    if (!lines.length) return back('Part အနည်းဆုံး တစ်ခု ထည့်ပါ');
+    if (!lines.length) return back('Add at least one part');
     const date = validDate(b.purchase_date) ? b.purchase_date : today();
     const newName = String(b.new_supplier || '').trim().slice(0, 100);
     const total = lines.reduce((a, l) => a + l.qty * l.cost, 0);
@@ -62,7 +62,7 @@ router.post('/', checkCsrf, async (req, res, next) => {
           'INSERT INTO suppliers (name, phone) VALUES ($1,$2) ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING id',
           [newName, String(b.new_supplier_phone || '').trim().slice(0, 40)])).rows[0].id;
       }
-      if (!supplierId) throw Object.assign(new Error('supplier'), { userMsg: 'Supplier ရွေးပါ ဒါမှမဟုတ် အသစ် ရိုက်ပါ' });
+      if (!supplierId) throw Object.assign(new Error('supplier'), { userMsg: 'Choose a supplier or type a new one' });
       const no = (await c.query(
         "SELECT 'P' || to_char(now() AT TIME ZONE 'Asia/Yangon', 'YYMM') || '-' || lpad(nextval('purchase_seq')::text, 4, '0') AS no")).rows[0].no;
       const p = (await c.query(
@@ -70,7 +70,7 @@ router.post('/', checkCsrf, async (req, res, next) => {
         [no, supplierId, date, total, String(b.note || '').trim().slice(0, 300), req.session.user.id])).rows[0];
       for (const l of lines) {
         const prod = (await c.query('SELECT id, name, stock_qty, cost_price FROM products WHERE id = $1 FOR UPDATE', [l.pid])).rows[0];
-        if (!prod) throw Object.assign(new Error('part'), { userMsg: 'Part မတွေ့ပါ' });
+        if (!prod) throw Object.assign(new Error('part'), { userMsg: 'Part not found' });
         // Moving average buying price
         const have = Math.max(0, prod.stock_qty);
         const avg = prod.cost_price === null || have === 0 ? l.cost : (have * Number(prod.cost_price) + l.qty * l.cost) / (have + l.qty);
@@ -115,7 +115,7 @@ router.post('/:id/pay', checkCsrf, async (req, res, next) => {
     if (!p) return next();
     const left = Number(p.total) - Number(p.paid);
     const amount = Math.min(left, Number(req.body.amount) || 0);
-    if (!(amount > 0)) return res.redirect(`/admin/purchases/${id}?e=` + encodeURIComponent('ပမာဏ မှန်မှန် ဖြည့်ပါ'));
+    if (!(amount > 0)) return res.redirect(`/admin/purchases/${id}?e=` + encodeURIComponent('Enter a valid amount'));
     await db.query('INSERT INTO purchase_payments (purchase_id, pay_date, amount, method, user_id) VALUES ($1,$2,$3,$4,$5)',
       [id, validDate(req.body.pay_date) ? req.body.pay_date : today(), amount, PAY_METHODS[req.body.method] ? req.body.method : 'cash', req.session.user.id]);
     res.redirect(`/admin/purchases/${id}`);

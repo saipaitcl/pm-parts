@@ -61,7 +61,7 @@
     var short = Object.keys(need).filter(function (id) { return need[id] > info[id].stock; });
     if (warn) {
       warn.hidden = !short.length;
-      warn.textContent = short.map(function (id) { return info[id].name + ' — stock မလောက်ပါ (ကျန် ' + info[id].stock + ' · ရောင်းမယ့် ' + need[id] + ')'; }).join(' / ');
+      warn.textContent = short.map(function (id) { return info[id].name + ' — not enough stock (left ' + info[id].stock + ' · selling ' + need[id] + ')'; }).join(' / ');
     }
     if (submit) submit.disabled = short.length > 0;
     var dEl = document.getElementById('discount');

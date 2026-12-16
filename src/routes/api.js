@@ -1,5 +1,5 @@
 // Read-only summary for the Back Office (management view). Needs the key from Settings
-// ("Back Office အနှစ်ချုပ် key") or SUMMARY_KEY in .env:  Authorization: Bearer <key>
+// ("Back Office summary key") or SUMMARY_KEY in .env:  Authorization: Bearer <key>
 const express = require('express');
 const crypto = require('crypto');
 const db = require('../db');

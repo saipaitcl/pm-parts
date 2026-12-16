@@ -27,17 +27,17 @@
       <div>pmparts.pmbusiness.cloud</div>
     </div>
   </header>
-  <div class="v-title"><h1>အရောင်းဘောင်ချာ <span>Sales Voucher</span></h1>
-    <% if (o.status === 'cancelled') { %><div class="stamp void">VOID</div><% } else if (paid) { %><div class="stamp paid">PAID</div><% } else { %><div class="stamp due">ငွေစစ်ဆဲ</div><% } %>
+  <div class="v-title"><h1>Sales voucher <span>Sales Voucher</span></h1>
+    <% if (o.status === 'cancelled') { %><div class="stamp void">VOID</div><% } else if (paid) { %><div class="stamp paid">PAID</div><% } else { %><div class="stamp due">Payment pending</div><% } %>
   </div>
   <div class="meta">
     <div><span>Voucher</span><strong><%= o.voucher_no %></strong></div>
-    <div><span>ရက်စွဲ</span><strong><%= fmtDate %></strong></div>
+    <div><span>Date</span><strong><%= fmtDate %></strong></div>
     <div><span>Order</span><strong><%= o.code %></strong></div>
-    <div><span>ဝယ်သူ</span><strong><%= o.customer_name %></strong><% if (!customerCopy && o.contact) { %><small><%= o.contact %></small><% } %></div>
+    <div><span>Buyer</span><strong><%= o.customer_name %></strong><% if (!customerCopy && o.contact) { %><small><%= o.contact %></small><% } %></div>
   </div>
   <table class="items">
-    <thead><tr><th>#</th><th>ပစ္စည်း</th><th class="r">အရေ</th><th class="r">နှုန်း</th><th class="r">သင့်ငွေ</th></tr></thead>
+    <thead><tr><th>#</th><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead>
     <tbody>
       <% items.forEach(function (i, n) { %>
       <tr><td><%= n + 1 %></td><td><%= i.product_name %><% if (i.options_text) { %><small><%= i.options_text %></small><% } %><% if (i.custom_text) { %><small>“<%= i.custom_text %>”</small><% } %></td>
@@ -46,17 +46,17 @@
     </tbody>
   </table>
   <div class="totals">
-    <div><span>ပစ္စည်းဖိုး</span><span><%= u.money(o.subtotal) %></span></div>
-    <% if (Number(o.discount) > 0) { %><div><span>လျှော့ဈေး</span><span>− <%= u.money(o.discount) %></span></div><% } %>
-    <% if (Number(o.shipping) > 0) { %><div><span>ပို့ခ</span><span><%= u.money(o.shipping) %></span></div><% } %>
-    <div class="grand"><span>စုစုပေါင်း</span><span><%= u.money(o.total) %></span></div>
-    <% if (o.mmk_rate && o.payment === 'promptpay') { %><div class="mmk"><span>ဘတ်</span><span><%= u.thb(o.total, o.mmk_rate) %></span></div><% } %>
-    <div class="pay"><span>ငွေပေးချေမှု</span><span><%= u.PAYMENT[o.payment] %><%= o.source === 'web' ? ' · ' + u.DELIVERY[o.delivery] : '' %></span></div>
+    <div><span>Subtotal</span><span><%= u.money(o.subtotal) %></span></div>
+    <% if (Number(o.discount) > 0) { %><div><span>Discount</span><span>− <%= u.money(o.discount) %></span></div><% } %>
+    <% if (Number(o.shipping) > 0) { %><div><span>Shipping</span><span><%= u.money(o.shipping) %></span></div><% } %>
+    <div class="grand"><span>Total</span><span><%= u.money(o.total) %></span></div>
+    <% if (o.mmk_rate && o.payment === 'promptpay') { %><div class="mmk"><span>THB</span><span><%= u.thb(o.total, o.mmk_rate) %></span></div><% } %>
+    <div class="pay"><span>Payment</span><span><%= u.PAYMENT[o.payment] %><%= o.source === 'web' ? ' · ' + u.DELIVERY[o.delivery] : '' %></span></div>
   </div>
   <footer class="v-foot">
-    <p>ဝယ်ယူအားပေးမှုအတွက် ကျေးဇူးတင်ပါတယ် · Thank you!</p>
+    <p>Thank you for your purchase!</p>
     <p class="small">စိတ်ကြိုက်ထုတ်ပေးတဲ့ ပစ္စည်းများကို ပြန်လဲ/ပြန်အမ်း မလုပ်ပေးနိုင်ပါ။ ချို့ယွင်းချက်ရှိရင် ၇ ရက်အတွင်း ဘောင်ချာနဲ့ အကြောင်းကြားပါ။</p>
-    <% if (staffName) { %><p class="small">ရောင်းသူ · <%= staffName %></p><% } %>
+    <% if (staffName) { %><p class="small">Seller · <%= staffName %></p><% } %>
   </footer>
 </main>
 <script src="/static/js/voucher.js"></script>

@@ -10,7 +10,7 @@ async function notifyNewOrder(settings, order, items, baseUrl) {
     `${order.customer_name} · ${order.contact}`,
     `${DELIVERY[order.delivery]} · ${PAYMENT[order.payment]}`,
     ...items.map((i) => `• ${i.product_name} ×${i.qty}${i.preorder ? ' (pre-order)' : ''}`),
-    `စုစုပေါင်း ${money(order.total)}`,
+    `Total ${money(order.total)}`,
   ];
   if (baseUrl) lines.push(`${baseUrl}/admin/orders/${order.id}`);
   try {

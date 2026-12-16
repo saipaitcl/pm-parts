@@ -1,6 +1,6 @@
 <%- include('../partials/admin_top') %>
 <h1 style="font-size: 28px; margin-bottom: 20px">Settings</h1>
-<% if (saved) { %><div class="alert ok" role="status" style="margin-bottom: 16px">သိမ်းပြီးပါပြီ</div><% } %>
+<% if (saved) { %><div class="alert ok" role="status" style="margin-bottom: 16px">Saved</div><% } %>
 <form class="box" method="post" action="/admin/settings" enctype="multipart/form-data">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <div class="form-grid">
@@ -13,13 +13,13 @@
       <% } else if (f.textarea) { %>
         <textarea id="<%= f.key %>" name="<%= f.key %>" rows="3"><%= settings[f.key] %></textarea>
       <% } else if (f.secret) { %>
-        <input class="input" id="<%= f.key %>" name="<%= f.key %>" type="password" autocomplete="off" placeholder="<%= settings[f.key] ? 'သိမ်းထားပြီး · ပြောင်းချင်မှ ဖြည့်' : '' %>">
+        <input class="input" id="<%= f.key %>" name="<%= f.key %>" type="password" autocomplete="off" placeholder="<%= settings[f.key] ? 'Saved · fill in only to change' : '' %>">
       <% } else { %>
         <input class="input" id="<%= f.key %>" name="<%= f.key %>" value="<%= settings[f.key] %>" <%= f.number ? 'type=number step=any min=0' : '' %>>
       <% } %>
     </div>
   <% }) %>
   </div>
-  <div><button class="btn btn-orange" type="submit">သိမ်းမယ်</button></div>
+  <div><button class="btn btn-orange" type="submit">Save</button></div>
 </form>
 <%- include('../partials/admin_bottom') %>

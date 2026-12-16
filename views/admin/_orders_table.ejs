@@ -1,13 +1,13 @@
 <div class="table-wrap"><table>
-  <thead><tr><th>Voucher / Order</th><th>ရက်</th><th>ဖောက်သည်</th><th>ယူပုံ / ငွေ</th><th>စုစုပေါင်း</th><th>အခြေအနေ</th></tr></thead>
+  <thead><tr><th>Voucher / Order</th><th>Date</th><th>Customer</th><th>Delivery / Payment</th><th>Total</th><th>Status</th></tr></thead>
   <tbody>
-  <% if (!orders.length) { %><tr><td colspan="6" class="quiet">Order မရှိသေးပါ</td></tr><% } %>
+  <% if (!orders.length) { %><tr><td colspan="6" class="quiet">No orders yet</td></tr><% } %>
   <% orders.forEach(function (o) { %>
     <tr>
-      <td><a href="/admin/orders/<%= o.id %>"><strong><%= o.voucher_no || o.code %></strong></a><br><span class="quiet"><%= o.source === 'shop' ? 'ဆိုင်' : 'Website' %> · <%= o.code %></span></td>
+      <td><a href="/admin/orders/<%= o.id %>"><strong><%= o.voucher_no || o.code %></strong></a><br><span class="quiet"><%= o.source === 'shop' ? 'Shop' : 'Website' %> · <%= o.code %></span></td>
       <td style="white-space: nowrap"><%= new Date(o.created_at).toLocaleString('en-GB', { timeZone: 'Asia/Yangon', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) %></td>
       <td><%= o.customer_name %><br><span class="quiet"><%= o.contact %></span></td>
-      <td><%= o.source === 'shop' ? 'ဆိုင်မှာ ရောင်း' : u.DELIVERY[o.delivery] %><br><span class="quiet"><%= u.PAYMENT[o.payment] %></span></td>
+      <td><%= o.source === 'shop' ? 'Shop sale' : u.DELIVERY[o.delivery] %><br><span class="quiet"><%= u.PAYMENT[o.payment] %></span></td>
       <td class="num"><%= u.money(o.total) %></td>
       <td><span class="st st-<%= o.status %>"><%= u.STATUSES[o.status] || o.status %></span></td>
     </tr>

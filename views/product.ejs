@@ -39,18 +39,18 @@
           </div></fieldset>
         <% }) %>
         <% if (p.allow_photo) { %>
-          <div><div class="label">Upload photo <span class="quiet" style="font-weight: 400">· မျက်နှာ ထင်ရှားတဲ့ပုံ ပိုကောင်း</span></div>
-          <label class="upload"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required><span class="quiet">JPG / PNG · 10 MB အထိ</span></label></div>
+          <div><div class="label">Upload photo <span class="quiet" style="font-weight: 400">· a clear photo works best</span></div>
+          <label class="upload"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required><span class="quiet">JPG / PNG · up to 10 MB</span></label></div>
         <% } %>
         <% if (p.allow_text) { %>
-          <div class="field"><label for="text">Custom text <span class="quiet" style="font-weight: 400">· <%= p.text_max %> လုံးအထိ</span></label>
-          <input class="input" id="text" name="text" maxlength="<%= p.text_max %>" placeholder="ဥပမာ · Happy Birthday Mya"></div>
+          <div class="field"><label for="text">Custom text <span class="quiet" style="font-weight: 400">· <%= p.text_max %> characters max</span></label>
+          <input class="input" id="text" name="text" maxlength="<%= p.text_max %>" placeholder="e.g. Happy Birthday Mya"></div>
         <% } %>
         <div class="row" style="align-items: center; gap: 16px">
-          <div class="qty" role="group" aria-label="အရေအတွက်">
-            <button type="button" data-step="-1" aria-label="လျှော့">−</button>
-            <input type="number" name="qty" id="qty" value="1" min="1" max="50" aria-label="အရေအတွက်">
-            <button type="button" data-step="1" aria-label="တိုး">+</button>
+          <div class="qty" role="group" aria-label="Quantity">
+            <button type="button" data-step="-1" aria-label="Decrease">−</button>
+            <input type="number" name="qty" id="qty" value="1" min="1" max="50" aria-label="Quantity">
+            <button type="button" data-step="1" aria-label="Increase">+</button>
           </div>
           <button class="btn btn-orange" type="submit" style="flex: 1 1 220px; min-height: 52px">Add to Cart · <span id="total"><%= u.money(p.base_price) %></span></button>
         </div>
@@ -66,7 +66,7 @@
         </div>
       <% } %>
       <div class="info">
-        <% if (settings.production_days) { %><div>ပို့ချိန် <%= settings.production_days %></div><% } %>
+        <% if (settings.production_days) { %><div>Delivery time <%= settings.production_days %></div><% } %>
         <div>ဝယ်ခင် Laptop Model နဲ့ ကိုက်/မကိုက် မသေချာရင် ဆိုင်ကို အရင်မေးပါ</div>
         <div>ဆိုင်မှာ လာယူ/တပ်ဆင် ဒါမှမဟုတ် ထိုင်း/မြန်မာ ဘက် ပို့ပေး</div>
       </div>

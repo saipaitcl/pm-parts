@@ -23,7 +23,7 @@ router.post('/login', loginLimit, checkCsrf, async (req, res, next) => {
   try {
     const u = await db.one('SELECT * FROM users WHERE username = $1 AND active', [String(req.body.username || '').trim()]);
     const ok = u && (await bcrypt.compare(String(req.body.password || ''), u.password_hash));
-    if (!ok) return res.status(401).render('admin/login', { title: 'Admin login', error: 'Username သို့မဟုတ် password မှားနေပါတယ်' });
+    if (!ok) return res.status(401).render('admin/login', { title: 'Admin login', error: 'Wrong username or password' });
     req.session.regenerate((err) => {
       if (err) return next(err);
       req.session.user = { id: u.id, username: u.username, name: u.display_name || u.username, role: u.role };
@@ -141,7 +141,7 @@ router.get('/products', async (req, res, next) => {
     const q = String(req.query.q || '').trim().slice(0, 60);
     const { where, params } = partSearch(q, cat, false);
     const products = await db.many(`SELECT * FROM products ${where} ORDER BY category, sort, id LIMIT 500`, params);
-    res.render('admin/products', { title: 'ပစ္စည်းများ', products, q, cat });
+    res.render('admin/products', { title: 'Parts', products, q, cat });
   } catch (e) { next(e); }
 });
 
@@ -155,14 +155,14 @@ router.post('/products/:id/stock', requireOwner, checkCsrf, async (req, res, nex
       if (!cur || cur.stock_qty === qty) return;
       await c.query('UPDATE products SET stock_qty = $1, updated_at = now() WHERE id = $2', [qty, id]);
       await c.query("INSERT INTO stock_moves (product_id, delta, reason, note, user_id) VALUES ($1,$2,'adjust',$3,$4)",
-        [id, qty - cur.stock_qty, String(req.body.reason || 'Stock စစ်').slice(0, 200), req.session.user.id]);
+        [id, qty - cur.stock_qty, String(req.body.reason || 'Stock check').slice(0, 200), req.session.user.id]);
     });
     res.redirect('back');
   } catch (e) { next(e); }
 });
 
 router.get('/products/new', requireOwner, (req, res) => {
-  res.render('admin/product_form', { title: 'ပစ္စည်းအသစ်', p: { category: 'screen', kind: 'retail', condition: 'new', options: [], text_max: 20, track_stock: true, allow_preorder: false, active: true, sort: 100 }, optionsText: '', error: '' });
+  res.render('admin/product_form', { title: 'New part', p: { category: 'screen', kind: 'retail', condition: 'new', options: [], text_max: 20, track_stock: true, allow_preorder: false, active: true, sort: 100 }, optionsText: '', error: '' });
 });
 
 router.get('/products/:id', requireOwner, async (req, res, next) => {
@@ -203,7 +203,7 @@ router.post('/products/save', requireOwner, uploadSingle('image'), checkCsrf, as
       sort: parseInt(b.sort, 10) || 100,
     };
     if (!p.name) {
-      return res.status(400).render('admin/product_form', { title: 'ပစ္စည်း', p: { ...p, id }, optionsText: b.options || '', error: 'နာမည် ဖြည့်ပါ' });
+      return res.status(400).render('admin/product_form', { title: 'Item', p: { ...p, id }, optionsText: b.options || '', error: 'Please enter a name' });
     }
     const image = fileUrl(req.file);
     // Stock changes only through purchases, sales and the logged stock adjustment.
@@ -270,7 +270,7 @@ router.post('/settings', requireOwner, uploadSingle('promptpay_qr'), checkCsrf, 
 router.get('/users', requireOwner, async (req, res, next) => {
   try {
     const users = await db.many('SELECT id, username, display_name, role, active, created_at FROM users ORDER BY id');
-    res.render('admin/users', { title: 'ဝန်ထမ်း account', users, error: req.query.e || '' });
+    res.render('admin/users', { title: 'Staff accounts', users, error: req.query.e || '' });
   } catch (e) { next(e); }
 });
 
@@ -279,7 +279,7 @@ router.post('/users', requireOwner, checkCsrf, async (req, res, next) => {
     const username = String(req.body.username || '').trim().toLowerCase();
     const password = String(req.body.password || '');
     if (!/^[a-z0-9._-]{3,30}$/.test(username) || password.length < 8) {
-      return res.redirect('/admin/users?e=' + encodeURIComponent('Username (a-z 0-9, ၃ လုံးအထက်) နဲ့ password (၈ လုံးအထက်) လိုပါတယ်'));
+      return res.redirect('/admin/users?e=' + encodeURIComponent('Username (a-z 0-9, 3+ characters) and password (8+ characters) required'));
     }
     const role = req.body.role === 'owner' ? 'owner' : 'staff';
     await db.query('INSERT INTO users (username, password_hash, display_name, role) VALUES ($1,$2,$3,$4) ON CONFLICT (username) DO NOTHING',
@@ -296,17 +296,17 @@ router.post('/users/:id/toggle', requireOwner, checkCsrf, async (req, res, next)
   } catch (e) { next(e); }
 });
 
-router.get('/password', (req, res) => res.render('admin/password', { title: 'Password ပြောင်းရန်', msg: '', ok: false }));
+router.get('/password', (req, res) => res.render('admin/password', { title: 'Change password', msg: '', ok: false }));
 
 router.post('/password', checkCsrf, async (req, res, next) => {
   try {
     const u = await db.one('SELECT * FROM users WHERE id = $1', [req.session.user.id]);
     const ok = u && (await bcrypt.compare(String(req.body.current || ''), u.password_hash));
     const next1 = String(req.body.password || '');
-    if (!ok) return res.render('admin/password', { title: 'Password ပြောင်းရန်', msg: 'လက်ရှိ password မှားနေပါတယ်', ok: false });
-    if (next1.length < 8) return res.render('admin/password', { title: 'Password ပြောင်းရန်', msg: 'Password အသစ် ၈ လုံးအထက် ဖြစ်ရပါမယ်', ok: false });
+    if (!ok) return res.render('admin/password', { title: 'Change password', msg: 'Current password is wrong', ok: false });
+    if (next1.length < 8) return res.render('admin/password', { title: 'Change password', msg: 'New password must be 8+ characters', ok: false });
     await db.query('UPDATE users SET password_hash = $1 WHERE id = $2', [await bcrypt.hash(next1, 12), u.id]);
-    res.render('admin/password', { title: 'Password ပြောင်းရန်', msg: 'ပြောင်းပြီးပါပြီ', ok: true });
+    res.render('admin/password', { title: 'Change password', msg: 'Changed', ok: true });
   } catch (e) { next(e); }
 });
 
@@ -356,8 +356,8 @@ router.get('/reports.csv', requireOwner, async (req, res, next) => {
     const { items, ship, disc, led } = await report.lines(r.from, r.to);
     const rows = [['date', 'type', 'reference', 'description', 'qty', 'income_thb', 'cost_thb']];
     for (const i of items) rows.push([ymd(i.d), 'online sale', i.code, i.product_name, i.qty, Number(i.unit_price) * i.qty, i.unit_cost === null ? '' : Number(i.unit_cost) * i.qty]);
-    for (const s of ship) rows.push([ymd(s.d), 'shipping income', s.code, 'ပို့ခ', '', Number(s.shipping), '']);
-    for (const s of disc) rows.push([ymd(s.d), 'discount', s.code, 'လျှော့ဈေး', '', -Number(s.discount), '']);
+    for (const s of ship) rows.push([ymd(s.d), 'shipping income', s.code, 'Shipping', '', Number(s.shipping), '']);
+    for (const s of disc) rows.push([ymd(s.d), 'discount', s.code, 'Discount', '', -Number(s.discount), '']);
     for (const l of led) {
       const cat = (report.LEDGER_CATEGORIES[l.kind] || {})[l.category] || l.category;
       rows.push([ymd(l.entry_date), l.kind, 'L' + l.id, cat + (l.note ? ' · ' + l.note : ''), '',
@@ -376,7 +376,7 @@ router.get('/ledger', requireOwner, async (req, res, next) => {
     const entries = await db.many(
       `SELECT l.*, u.display_name FROM ledger l LEFT JOIN users u ON u.id = l.user_id
        WHERE entry_date BETWEEN $1 AND $2 ORDER BY entry_date DESC, id DESC`, [r.from, r.to]);
-    res.render('admin/ledger', { title: 'ငွေစာရင်း', r, entries, LC: report.LEDGER_CATEGORIES, today: ymd(todayYangon()), error: req.query.e || '' });
+    res.render('admin/ledger', { title: 'Ledger', r, entries, LC: report.LEDGER_CATEGORIES, today: ymd(todayYangon()), error: req.query.e || '' });
   } catch (e) { next(e); }
 });
 
@@ -389,7 +389,7 @@ router.post('/ledger', requireOwner, checkCsrf, async (req, res, next) => {
     const cost = req.body.cost === '' || req.body.cost === undefined ? null : Number(req.body.cost);
     const date = /^\d{4}-\d{2}-\d{2}$/.test(req.body.entry_date || '') ? req.body.entry_date : ymd(todayYangon());
     if (!(amount > 0) || (cost !== null && !(cost >= 0))) {
-      return res.redirect('/admin/ledger?e=' + encodeURIComponent('ပမာဏ မှန်မှန် ဖြည့်ပါ'));
+      return res.redirect('/admin/ledger?e=' + encodeURIComponent('Enter a valid amount'));
     }
     await db.query(
       'INSERT INTO ledger (entry_date, kind, category, amount, cost, note, user_id, method) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
@@ -435,7 +435,7 @@ router.get('/sales/new', async (req, res, next) => {
       qty: Math.min(1000, Math.max(1, Math.round(Number(lqty[i]) || 1))),
       price: Number(lprice[i]) >= 0 && lprice[i] !== '' ? Number(lprice[i]) : '',
     })).filter((l) => l.desc);
-    res.render('admin/sale_form', { title: 'ဘောင်ချာ အသစ်', products, prefill, error: req.query.e || '' });
+    res.render('admin/sale_form', { title: 'New voucher', products, prefill, error: req.query.e || '' });
   } catch (e) { next(e); }
 });
 
@@ -448,7 +448,7 @@ router.post('/sales', checkCsrf, async (req, res, next) => {
     const buyer = INTERNAL_BUYERS[b.buyer_shop] ? b.buyer_shop : null;
     const margin = Number(s.internal_margin);
     if (buyer && (s.internal_margin === '' || !(margin >= 0))) {
-      return res.redirect('/admin/sales/new?e=' + encodeURIComponent('Settings မှာ "Internal ရောင်းဈေး အမြတ် %" အရင် ထည့်ပါ'));
+      return res.redirect('/admin/sales/new?e=' + encodeURIComponent('Set "Internal margin %" in Settings first'));
     }
     const list = (k) => [].concat(b[k] === undefined ? [] : b[k]);
     const pids = list('product_id'), descs = list('desc'), qtys = list('qty'), prices = list('price');
@@ -463,29 +463,29 @@ router.post('/sales', checkCsrf, async (req, res, next) => {
       const desc = String(descs[i] || '').trim().slice(0, 120);
       const typed = prices[i] === '' || prices[i] === undefined ? null : Math.max(0, Number(prices[i]) || 0);
       if (p && buyer) {
-        if (p.cost_price === null) return res.redirect('/admin/sales/new?e=' + encodeURIComponent(`${p.name} — ဝယ်ဈေး မရှိသေးပါ (ဝယ်ယူမှု အရင် မှတ်ပါ)`));
+        if (p.cost_price === null) return res.redirect('/admin/sales/new?e=' + encodeURIComponent(`${p.name} — no cost yet (record a purchase first)`));
         lines.push({ p, name: p.name, label: desc, price: Math.ceil(Math.round(Number(p.cost_price) * (100 + margin)) / 100), qty, cost: p.cost_price });
       } else if (buyer && desc) {
-        return res.redirect('/admin/sales/new?e=' + encodeURIComponent('Internal ရောင်းရင် စာရင်းထဲက Part ကိုသာ ရွေးပါ'));
+        return res.redirect('/admin/sales/new?e=' + encodeURIComponent('Internal sales must use a listed part'));
       } else if (p) {
         const listPrice = p.base_price === null ? null : unitPrice(p, []).price;
         // Staff sell at the list price; the owner (or a product with no set price) may type a price.
         const price = listPrice !== null && !isOwner ? listPrice : (typed !== null ? typed : listPrice);
-        if (price === null) return res.redirect('/admin/sales/new?e=' + encodeURIComponent(`${p.name} — ဈေး ဖြည့်ပါ`));
+        if (price === null) return res.redirect('/admin/sales/new?e=' + encodeURIComponent(`${p.name} — enter a price`));
         lines.push({ p, name: p.name, label: desc, price, qty, cost: p.cost_price });
       } else if (desc) {
-        if (typed === null) return res.redirect('/admin/sales/new?e=' + encodeURIComponent(`${desc} — ဈေး ဖြည့်ပါ`));
+        if (typed === null) return res.redirect('/admin/sales/new?e=' + encodeURIComponent(`${desc} — enter a price`));
         lines.push({ p: null, name: desc, label: '', price: typed, qty, cost: null });
       }
     }
-    if (!lines.length) return res.redirect('/admin/sales/new?e=' + encodeURIComponent('ပစ္စည်း အနည်းဆုံး တစ်ခု ထည့်ပါ'));
+    if (!lines.length) return res.redirect('/admin/sales/new?e=' + encodeURIComponent('Add at least one item'));
     // Stock check before saving (same product may be on several lines).
     const want = {};
     for (const l of lines) if (l.p && l.p.track_stock) want[l.p.id] = (want[l.p.id] || 0) + l.qty;
     for (const [id, qty] of Object.entries(want)) {
       const p = byId[id];
       if (qty > p.stock_qty) {
-        return res.redirect('/admin/sales/new?e=' + encodeURIComponent(`${p.name} — stock မလောက်ပါ (ကျန် ${p.stock_qty} · ရောင်းမယ့် ${qty})`));
+        return res.redirect('/admin/sales/new?e=' + encodeURIComponent(`${p.name} — not enough stock (left ${p.stock_qty} · selling ${qty})`));
       }
     }
     const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
@@ -505,13 +505,13 @@ router.post('/sales', checkCsrf, async (req, res, next) => {
         if (l.p && l.p.track_stock) {
           const r = await c.query('UPDATE products SET stock_qty = stock_qty - $1 WHERE id = $2 AND stock_qty >= $1 RETURNING id', [l.qty, l.p.id]);
           // Someone sold it in the meantime: stop the whole sale (the transaction is rolled back).
-          if (r.rowCount === 0) throw Object.assign(new Error('out of stock'), { userMsg: `${l.p.name} — stock မလောက်တော့ပါ။ Stock ပြန်စစ်ပြီး ထပ်ထည့်ပါ` });
+          if (r.rowCount === 0) throw Object.assign(new Error('out of stock'), { userMsg: `${l.p.name} — not enough stock. Check stock and try again` });
         }
         await c.query(
           `INSERT INTO order_items (order_id, product_id, product_name, options_text, unit_price, qty, preorder, unit_cost)
            VALUES ($1,$2,$3,$4,$5,$6,FALSE,$7)`, [o.id, l.p ? l.p.id : null, l.name, l.label, l.price, l.qty, l.cost]);
       }
-      await c.query('INSERT INTO order_events (order_id, status, note, user_id) VALUES ($1,$2,$3,$4)', [o.id, 'completed', buyer ? `Internal ရောင်း · ${INTERNAL_BUYERS[buyer]}` : 'ဆိုင်မှာ ရောင်း · ဘောင်ချာ ထုတ်', req.session.user.id]);
+      await c.query('INSERT INTO order_events (order_id, status, note, user_id) VALUES ($1,$2,$3,$4)', [o.id, 'completed', buyer ? `Internal sale · ${INTERNAL_BUYERS[buyer]}` : 'Shop sale · voucher issued', req.session.user.id]);
       return o;
     });
     res.redirect(`/admin/orders/${order.id}?printed=1`);

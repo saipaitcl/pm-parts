@@ -90,10 +90,10 @@ app.use('/admin/cashbook', require('./routes/cashbook'));
 app.use('/admin', require('./routes/admin'));
 app.use('/', require('./routes/public'));
 
-app.use((req, res) => res.status(404).render('error', { title: 'မတွေ့ပါ', message: 'ဒီစာမျက်နှာ မရှိပါ။' }));
+app.use((req, res) => res.status(404).render('error', { title: 'Not found', message: 'This page does not exist.' }));
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).render('error', { title: 'အမှားဖြစ်သွားပါတယ်', message: 'ခဏနေ ပြန်စမ်းပါ။' });
+  res.status(500).render('error', { title: 'Something went wrong', message: 'Please try again shortly.' });
 });
 
 migrate()

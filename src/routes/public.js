@@ -52,9 +52,9 @@ router.post('/cart/add', uploadSingle('photo'), checkCsrf, async (req, res, next
     });
     const text = p.allow_text ? String(req.body.text || '').trim().slice(0, p.text_max) : '';
     const photo = p.allow_photo ? fileUrl(req.file) : null;
-    if (p.allow_photo && !photo) return back('ဓာတ်ပုံ တစ်ပုံ ရွေးပေးပါ');
+    if (p.allow_photo && !photo) return back('Please choose a photo');
     const cart = req.session.cart || [];
-    if (cart.length >= MAX_CART_LINES) return back('ခြင်းတောင်း ပြည့်နေပါပြီ');
+    if (cart.length >= MAX_CART_LINES) return back('Cart is full');
     cart.push({ productId: p.id, qty, choices, text, photo });
     req.session.cart = cart;
     res.redirect('/cart');
@@ -121,10 +121,10 @@ router.post('/checkout', uploadSingle('slip'), checkCsrf, async (req, res, next)
     };
     const slip = fileUrl(req.file);
     let error = '';
-    if (!form.name || !form.contact) error = 'အမည်နဲ့ ဆက်သွယ်ရန် ဖုန်း/LINE/Telegram ဖြည့်ပေးပါ';
-    else if (form.delivery !== 'pickup' && !form.address) error = 'ပို့ရမယ့် လိပ်စာ ဖြည့်ပေးပါ';
-    else if (form.payment === 'cash' && form.delivery !== 'pickup') error = 'ငွေသားက ဆိုင်မှာ လာယူသူအတွက်သာ ရပါတယ်';
-    else if (form.payment !== 'cash' && !slip) error = 'ငွေလွှဲ slip တင်ပေးပါ';
+    if (!form.name || !form.contact) error = 'Please enter your name and phone / LINE / Telegram';
+    else if (form.delivery !== 'pickup' && !form.address) error = 'Please enter the delivery address';
+    else if (form.payment === 'cash' && form.delivery !== 'pickup') error = 'Cash is only for shop pickup';
+    else if (form.payment !== 'cash' && !slip) error = 'Please upload the payment slip';
     if (error) return res.status(400).render('checkout', { title: 'Checkout — PM Parts', lines, subtotal, error, form });
 
     const shipping = form.delivery === 'th' ? Number(s.ship_th || 0) : form.delivery === 'mm' ? Number(s.ship_mm || 0) : 0;
@@ -149,7 +149,7 @@ router.post('/checkout', uploadSingle('slip'), checkCsrf, async (req, res, next)
         );
         l.preorder = preorder;
       }
-      await c.query('INSERT INTO order_events (order_id, status, note) VALUES ($1, $2, $3)', [o.id, o.status, 'ဖောက်သည် order တင်']);
+      await c.query('INSERT INTO order_events (order_id, status, note) VALUES ($1, $2, $3)', [o.id, o.status, 'Customer placed order']);
       return o;
     });
     req.session.cart = [];

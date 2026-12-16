@@ -63,7 +63,7 @@ async function run() {
   try {
     data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
   } catch (e) {
-    status = { ...status, ok: false, at: new Date(), msg: e.code === 'ENOENT' ? 'Back Office export file မရှိသေးပါ' : 'export ဖိုင် ဖတ်မရပါ: ' + e.message };
+    status = { ...status, ok: false, at: new Date(), msg: e.code === 'ENOENT' ? 'No Back Office export file yet' : 'Cannot read export file: ' + e.message };
     return status;
   }
   const s = await settingsLib.getAll();

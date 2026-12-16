@@ -1,63 +1,63 @@
 <%- include('../partials/admin_top') %>
 <p><a href="/admin/orders">← Orders</a></p>
-<div class="page-head" style="margin-top: 8px"><div><h1><%= o.voucher_no || o.code %></h1><p class="quiet" style="margin: 4px 0 0"><%= o.source === 'shop' ? 'ဆိုင်မှာ ရောင်း' : 'Website order' %> · <%= o.code %> · <span class="st st-<%= o.status %>"><%= u.STATUSES[o.status] %></span></p></div>
-  <div class="row"><a class="btn btn-orange" href="/admin/orders/<%= o.id %>/voucher" target="_blank" rel="noopener">ဘောင်ချာ Print (A5)</a><a class="btn btn-ghost" href="/admin/orders/<%= o.id %>/voucher?size=80mm" target="_blank" rel="noopener">80mm</a></div></div>
+<div class="page-head" style="margin-top: 8px"><div><h1><%= o.voucher_no || o.code %></h1><p class="quiet" style="margin: 4px 0 0"><%= o.source === 'shop' ? 'Shop sale' : 'Website order' %> · <%= o.code %> · <span class="st st-<%= o.status %>"><%= u.STATUSES[o.status] %></span></p></div>
+  <div class="row"><a class="btn btn-orange" href="/admin/orders/<%= o.id %>/voucher" target="_blank" rel="noopener">Print voucher (A5)</a><a class="btn btn-ghost" href="/admin/orders/<%= o.id %>/voucher?size=80mm" target="_blank" rel="noopener">80mm</a></div></div>
 <div class="layout">
   <div class="main-col">
-    <div class="box"><h2>ပစ္စည်းများ</h2>
+    <div class="box"><h2>Parts</h2>
       <% items.forEach(function (i) { %>
         <div class="line">
           <div class="meta">
             <strong><%= i.product_name %> × <%= i.qty %></strong><% if (i.preorder) { %> <span class="st st-checking">Pre-order</span><% } %>
             <% if (i.options_text) { %><div><%= i.options_text %></div><% } %>
-            <% if (i.custom_text) { %><div>စာ · “<%= i.custom_text %>”</div><% } %>
-            <% if (i.photo) { %><div><a href="<%= i.photo %>" target="_blank" rel="noopener"><img src="<%= i.photo %>" alt="ဖောက်သည် ဓာတ်ပုံ" style="width: 120px; border-radius: 8px; margin-top: 6px"></a></div><% } %>
+            <% if (i.custom_text) { %><div>Text · “<%= i.custom_text %>”</div><% } %>
+            <% if (i.photo) { %><div><a href="<%= i.photo %>" target="_blank" rel="noopener"><img src="<%= i.photo %>" alt="Customer photo" style="width: 120px; border-radius: 8px; margin-top: 6px"></a></div><% } %>
           </div>
           <div class="num"><%= u.money(i.unit_price * i.qty) %></div>
         </div>
       <% }) %>
-      <div class="sum"><span>ပစ္စည်းဖိုး</span><span class="num"><%= u.money(o.subtotal) %></span></div>
-      <div class="sum"><span>ပို့ခ</span><span class="num"><%= u.money(o.shipping) %></span></div>
-      <% if (Number(o.discount) > 0) { %><div class="sum"><span>လျှော့ဈေး</span><span class="num">− <%= u.money(o.discount) %></span></div><% } %>
-      <div class="sum total"><span>စုစုပေါင်း</span><span class="price"><%= u.money(o.total) %></span></div>
-      <% if (o.mmk_rate && o.payment === 'promptpay') { %><div class="quiet">ဘတ် · <%= u.thb(o.total, o.mmk_rate) %> (order တင်ချိန် နှုန်း <%= Number(o.mmk_rate) %>)</div><% } %>
+      <div class="sum"><span>Subtotal</span><span class="num"><%= u.money(o.subtotal) %></span></div>
+      <div class="sum"><span>Shipping</span><span class="num"><%= u.money(o.shipping) %></span></div>
+      <% if (Number(o.discount) > 0) { %><div class="sum"><span>Discount</span><span class="num">− <%= u.money(o.discount) %></span></div><% } %>
+      <div class="sum total"><span>Total</span><span class="price"><%= u.money(o.total) %></span></div>
+      <% if (o.mmk_rate && o.payment === 'promptpay') { %><div class="quiet">THB · <%= u.thb(o.total, o.mmk_rate) %> (rate at order time <%= Number(o.mmk_rate) %>)</div><% } %>
     </div>
     <% if (user.role === 'owner') { %>
     <form class="box" method="post" action="/admin/orders/<%= o.id %>/costs">
-      <h2>ကုန်ကျစရိတ်နဲ့ အမြတ်</h2>
+      <h2>Cost and profit</h2>
       <input type="hidden" name="_csrf" value="<%= csrf %>">
       <% let tc = 0, missing = false; items.forEach(function (i) { if (i.unit_cost === null) missing = true; tc += Number(i.unit_cost || 0) * i.qty; %>
         <div class="row" style="align-items: center; justify-content: space-between">
-          <label for="cost_<%= i.id %>" style="flex: 1 1 220px"><%= i.product_name %> × <%= i.qty %> <span class="quiet">· ရောင်းဈေး <%= u.money(i.unit_price) %></span></label>
-          <span class="inline-form">฿ <input class="input" id="cost_<%= i.id %>" type="number" min="0" step="0.01" name="cost_<%= i.id %>" value="<%= i.unit_cost === null ? '' : Number(i.unit_cost) %>" placeholder="cost" style="width: 110px"> / ခု</span>
+          <label for="cost_<%= i.id %>" style="flex: 1 1 220px"><%= i.product_name %> × <%= i.qty %> <span class="quiet">· price <%= u.money(i.unit_price) %></span></label>
+          <span class="inline-form">฿ <input class="input" id="cost_<%= i.id %>" type="number" min="0" step="0.01" name="cost_<%= i.id %>" value="<%= i.unit_cost === null ? '' : Number(i.unit_cost) %>" placeholder="cost" style="width: 110px"> / pc</span>
         </div>
       <% }) %>
-      <div class="sum"><span>ပစ္စည်း ကုန်ကျ</span><span class="num"><%= u.money(tc) %></span></div>
-      <div class="sum total"><span>Order အမြတ် (ပို့ခ ပါ)</span><span class="price" style="color: <%= Number(o.total) - tc >= 0 ? 'var(--ok)' : '#B42318' %>"><%= u.money(Number(o.total) - tc) %></span></div>
-      <% if (missing) { %><div class="alert" style="background: var(--warn-bg); color: var(--warn)">Cost မထည့်ရသေးတဲ့ ပစ္စည်း ရှိပါတယ် — အမြတ်က တကယ်ထက် များပြနေမယ်</div><% } %>
-      <div><button class="btn btn-sm" type="submit">Cost သိမ်းမယ်</button></div>
+      <div class="sum"><span>Cost of goods</span><span class="num"><%= u.money(tc) %></span></div>
+      <div class="sum total"><span>Order profit (incl. shipping)</span><span class="price" style="color: <%= Number(o.total) - tc >= 0 ? 'var(--ok)' : '#B42318' %>"><%= u.money(Number(o.total) - tc) %></span></div>
+      <% if (missing) { %><div class="alert" style="background: var(--warn-bg); color: var(--warn)">Some items have no cost — profit shown is too high</div><% } %>
+      <div><button class="btn btn-sm" type="submit">Save cost</button></div>
     </form>
     <% } %>
-    <div class="box"><h2>ငွေလွှဲ slip</h2>
-      <% if (o.slip) { %><a href="<%= o.slip %>" target="_blank" rel="noopener"><img class="slip" src="<%= o.slip %>" alt="Payment slip"></a><% } else { %><p class="quiet" style="margin: 0">Slip မရှိ (<%= u.PAYMENT[o.payment] %>)</p><% } %>
+    <div class="box"><h2>Payment slip</h2>
+      <% if (o.slip) { %><a href="<%= o.slip %>" target="_blank" rel="noopener"><img class="slip" src="<%= o.slip %>" alt="Payment slip"></a><% } else { %><p class="quiet" style="margin: 0">No slip (<%= u.PAYMENT[o.payment] %>)</p><% } %>
     </div>
   </div>
   <aside class="side-col" style="display: flex; flex-direction: column; gap: 20px">
-    <div class="box"><h2>ဖောက်သည်</h2>
+    <div class="box"><h2>Customer</h2>
       <div><strong><%= o.customer_name %></strong></div><div><%= o.contact %></div>
       <div class="quiet"><%= u.DELIVERY[o.delivery] %> · <%= u.PAYMENT[o.payment] %></div>
       <% if (o.address) { %><div style="white-space: pre-line"><%= o.address %></div><% } %>
-      <% if (o.note) { %><div class="info">မှတ်ချက် · <%= o.note %></div><% } %>
+      <% if (o.note) { %><div class="info">Note · <%= o.note %></div><% } %>
     </div>
     <form class="box" method="post" action="/admin/orders/<%= o.id %>/status">
-      <h2>အခြေအနေ ပြောင်းရန်</h2>
+      <h2>Change status</h2>
       <input type="hidden" name="_csrf" value="<%= csrf %>">
-      <div class="field"><label for="status">အခြေအနေ</label><select id="status" name="status"><% Object.entries(u.STATUSES).forEach(function ([k, v]) { %><option value="<%= k %>" <%= o.status === k ? 'selected' : '' %>><%= v %></option><% }) %></select></div>
-      <div class="field"><label for="note">ဝန်ထမ်း မှတ်ချက်</label><textarea id="note" name="note" rows="3"><%= o.staff_note %></textarea></div>
-      <button class="btn btn-orange" type="submit">သိမ်းမယ်</button>
-      <p class="quiet" style="margin: 0">ပယ်ဖျက်ရင် stock ကို ပြန်ထည့်ပေးမယ်</p>
+      <div class="field"><label for="status">Status</label><select id="status" name="status"><% Object.entries(u.STATUSES).forEach(function ([k, v]) { %><option value="<%= k %>" <%= o.status === k ? 'selected' : '' %>><%= v %></option><% }) %></select></div>
+      <div class="field"><label for="note">Staff note</label><textarea id="note" name="note" rows="3"><%= o.staff_note %></textarea></div>
+      <button class="btn btn-orange" type="submit">Save</button>
+      <p class="quiet" style="margin: 0">Cancelling returns the stock</p>
     </form>
-    <div class="box"><h2>မှတ်တမ်း</h2>
+    <div class="box"><h2>History</h2>
       <% events.forEach(function (e) { %><div class="quiet"><%= new Date(e.created_at).toLocaleString('en-GB', { timeZone: 'Asia/Yangon' }) %> · <strong><%= u.STATUSES[e.status] || e.status %></strong><%= e.display_name ? ' · ' + e.display_name : '' %><%= e.note ? ' · ' + e.note : '' %></div><% }) %>
     </div>
   </aside>

@@ -4,15 +4,15 @@
   <span class="brand-mini">PM Parts · Admin</span>
   <a href="/admin" class="<%= path === '/' ? 'on' : '' %>">Dashboard</a>
   <a href="/admin/orders" class="<%= path.startsWith('/orders') ? 'on' : '' %>">Orders</a>
-  <a href="/admin/sales/new" class="<%= path.startsWith('/sales') ? 'on' : '' %>">+ ဘောင်ချာ</a>
+  <a href="/admin/sales/new" class="<%= path.startsWith('/sales') ? 'on' : '' %>">+ Voucher</a>
   <a href="/admin/cashbook" class="<%= path.startsWith('/cashbook') ? 'on' : '' %>">Cash Book</a>
   <a href="/admin/products" class="<%= path.startsWith('/products') ? 'on' : '' %>">Parts</a>
   <% if (user.role === 'owner') { %>
-    <a href="/admin/purchases" class="<%= path.startsWith('/purchases') ? 'on' : '' %>">ဝယ်ယူမှု</a>
+    <a href="/admin/purchases" class="<%= path.startsWith('/purchases') ? 'on' : '' %>">Purchases</a>
     <a href="/admin/reports" class="<%= path.startsWith('/reports') ? 'on' : '' %>">Profit &amp; Loss</a>
-    <a href="/admin/ledger" class="<%= path === '/ledger' ? 'on' : '' %>">ငွေစာရင်း</a>
+    <a href="/admin/ledger" class="<%= path === '/ledger' ? 'on' : '' %>">Ledger</a>
     <a href="/admin/settings" class="<%= path === '/settings' ? 'on' : '' %>">Settings</a>
-    <a href="/admin/users" class="<%= path === '/users' ? 'on' : '' %>">ဝန်ထမ်း</a>
+    <a href="/admin/users" class="<%= path === '/users' ? 'on' : '' %>">Staff</a>
   <% } %>
   <a href="/" target="_blank" rel="noopener">Website ↗</a>
   <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><a href="/admin/password" style="margin-right: 10px"><%= user.name %></a><button type="submit">Logout</button></form>

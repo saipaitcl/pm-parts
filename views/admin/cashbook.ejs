@@ -1,64 +1,64 @@
 <%- include('../partials/admin_top') %>
 <div class="page-head" style="margin-top: 0"><div><h1>Cash Book · <%= d %></h1>
-  <p class="quiet" style="margin: 4px 0 0">ညနေ ၅ နာရီ — ဝင်ငွေ/ထွက်ငွေ စစ်ပြီး ငွေသား ရေတွက် ပိတ်ပါ</p></div>
+  <p class="quiet" style="margin: 4px 0 0">5 PM — check income / expenses, count cash and close</p></div>
   <form method="get" action="/admin/cashbook" class="row" style="align-items: flex-end">
-    <label class="sr-only" for="d">ရက်စွဲ</label><input class="input" type="date" id="d" name="d" value="<%= d %>" max="<%= today %>">
-    <button class="btn btn-sm btn-ghost" type="submit">ကြည့်</button></form></div>
+    <label class="sr-only" for="d">Date</label><input class="input" type="date" id="d" name="d" value="<%= d %>" max="<%= today %>">
+    <button class="btn btn-sm btn-ghost" type="submit">View</button></form></div>
 <% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
 
 <div class="table-wrap" style="margin-bottom: 20px"><table>
-  <thead><tr><th>ငွေပေးချေပုံ</th><th class="num">ဝင်</th><th class="num">ထွက်</th></tr></thead>
+  <thead><tr><th>Payment method</th><th class="num">In</th><th class="num">Out</th></tr></thead>
   <tbody>
   <% Object.entries(byMethod).forEach(function ([k, v]) { %>
     <tr><td><%= PAYMENT[k] || k %></td><td class="num"><%= v.in ? u.money(v.in) : '—' %></td><td class="num"><%= v.out ? u.money(v.out) : '—' %></td></tr>
   <% }) %>
-  <% if (!Object.keys(byMethod).length) { %><tr><td colspan="3" class="quiet">ဒီနေ့ ဝင်ငွေ/ထွက်ငွေ မရှိသေးပါ</td></tr><% } %>
+  <% if (!Object.keys(byMethod).length) { %><tr><td colspan="3" class="quiet">No income or expenses today</td></tr><% } %>
   </tbody>
 </table></div>
 
 <div class="cols" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; align-items: start">
   <section class="box">
-    <h2>ငွေသား (ဗီရို)</h2>
-    <div class="sum"><span>အဖွင့် (<%= prev ? String(prev.day).slice(0, 10) + ' ရေတွက်ငွေ' : 'ယခင် မရှိ' %>)</span><span class="num"><%= u.money(opening) %></span></div>
-    <div class="sum"><span>+ ငွေသား ဝင်</span><span class="num"><%= u.money((byMethod.cash || {}).in || 0) %></span></div>
-    <div class="sum"><span>− ငွေသား ထွက်</span><span class="num"><%= u.money((byMethod.cash || {}).out || 0) %></span></div>
-    <div class="sum total"><span>ရှိသင့်ငွေ</span><span class="price"><%= u.money(expected) %></span></div>
+    <h2>Cash (drawer)</h2>
+    <div class="sum"><span>Opening (<%= prev ? String(prev.day).slice(0, 10) + ' counted' : 'none before' %>)</span><span class="num"><%= u.money(opening) %></span></div>
+    <div class="sum"><span>+ Cash in</span><span class="num"><%= u.money((byMethod.cash || {}).in || 0) %></span></div>
+    <div class="sum"><span>− Cash out</span><span class="num"><%= u.money((byMethod.cash || {}).out || 0) %></span></div>
+    <div class="sum total"><span>Expected cash</span><span class="price"><%= u.money(expected) %></span></div>
     <% if (saved) { const diff = Number(saved.counted) - Number(saved.expected); %>
-      <div class="sum"><span>ရေတွက်ငွေ · <%= saved.display_name || '' %></span><span class="num"><strong><%= u.money(saved.counted) %></strong></span></div>
-      <div class="sum"><span>ကွာခြားချက်</span><span class="num" style="<%= diff === 0 ? 'color: var(--ok)' : 'color: #B42318; font-weight: 700' %>"><%= diff === 0 ? 'ကိုက်ညီ' : (diff > 0 ? '+' : '') + u.money(diff) %></span></div>
+      <div class="sum"><span>Counted · <%= saved.display_name || '' %></span><span class="num"><strong><%= u.money(saved.counted) %></strong></span></div>
+      <div class="sum"><span>Difference</span><span class="num" style="<%= diff === 0 ? 'color: var(--ok)' : 'color: #B42318; font-weight: 700' %>"><%= diff === 0 ? 'Matches' : (diff > 0 ? '+' : '') + u.money(diff) %></span></div>
       <% if (saved.note) { %><p class="quiet" style="margin: 0"><%= saved.note %></p><% } %>
     <% } %>
     <% if (!saved || user.role === 'owner') { %>
     <form method="post" action="/admin/cashbook/close" class="form-grid">
       <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="d" value="<%= d %>">
-      <div class="field"><label for="counted">ရေတွက်ထားတဲ့ ငွေသား (ကျပ်)</label><input class="input" id="counted" name="counted" type="number" min="0" step="1" required value="<%= saved ? Number(saved.counted) : '' %>"></div>
-      <div class="field"><label for="cnote">မှတ်ချက်</label><input class="input" id="cnote" name="note" maxlength="300" value="<%= saved ? saved.note : '' %>"></div>
-      <div class="field" style="justify-content: flex-end"><button class="btn btn-orange" type="submit"><%= saved ? 'ပြင်မယ်' : 'စာရင်းပိတ်မယ်' %></button></div>
+      <div class="field"><label for="counted">Counted cash (Ks)</label><input class="input" id="counted" name="counted" type="number" min="0" step="1" required value="<%= saved ? Number(saved.counted) : '' %>"></div>
+      <div class="field"><label for="cnote">Note</label><input class="input" id="cnote" name="note" maxlength="300" value="<%= saved ? saved.note : '' %>"></div>
+      <div class="field" style="justify-content: flex-end"><button class="btn btn-orange" type="submit"><%= saved ? 'Update' : 'Close day' %></button></div>
     </form>
     <% } %>
   </section>
 
   <section class="box">
-    <h2>အသုံးစရိတ် ထည့်ရန်</h2>
+    <h2>Add expense</h2>
     <form method="post" action="/admin/cashbook/expense" class="form-grid">
       <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="d" value="<%= d %>">
-      <div class="field"><label for="category">အမျိုးအစား</label><select id="category" name="category"><% Object.entries(LC.expense).forEach(function ([k, v]) { %><option value="<%= k %>"><%= v %></option><% }) %></select></div>
-      <div class="field"><label for="amount">ပမာဏ (ကျပ်)</label><input class="input" id="amount" name="amount" type="number" min="1" step="1" required></div>
-      <div class="field"><label for="method">ပေးချေပုံ</label><select id="method" name="method"><% Object.entries(PAYMENT).filter(([k]) => k !== 'internal').forEach(function ([k, v]) { %><option value="<%= k %>"><%= v %></option><% }) %></select></div>
-      <div class="field"><label for="enote">မှတ်ချက်</label><input class="input" id="enote" name="note" maxlength="300" placeholder="ဥပမာ · ပို့ခ / ရေ / ဆိုင်သုံး"></div>
-      <div class="field" style="justify-content: flex-end"><button class="btn btn-ghost" type="submit">ထည့်မယ်</button></div>
+      <div class="field"><label for="category">Category</label><select id="category" name="category"><% Object.entries(LC.expense).forEach(function ([k, v]) { %><option value="<%= k %>"><%= v %></option><% }) %></select></div>
+      <div class="field"><label for="amount">Amount (Ks)</label><input class="input" id="amount" name="amount" type="number" min="1" step="1" required></div>
+      <div class="field"><label for="method">Method</label><select id="method" name="method"><% Object.entries(PAYMENT).filter(([k]) => k !== 'internal').forEach(function ([k, v]) { %><option value="<%= k %>"><%= v %></option><% }) %></select></div>
+      <div class="field"><label for="enote">Note</label><input class="input" id="enote" name="note" maxlength="300" placeholder="e.g. Shipping / Water / Shop supplies"></div>
+      <div class="field" style="justify-content: flex-end"><button class="btn btn-ghost" type="submit">Add</button></div>
     </form>
   </section>
 </div>
 
-<h2 style="margin-top: 28px">အသေးစိတ်</h2>
+<h2 style="margin-top: 28px">Detail</h2>
 <div class="table-wrap"><table>
-  <thead><tr><th>အမျိုး</th><th>အကြောင်း</th><th>ပေးချေပုံ</th><th class="num">ဝင်</th><th class="num">ထွက်</th></tr></thead>
+  <thead><tr><th>Type</th><th>Detail</th><th>Method</th><th class="num">In</th><th class="num">Out</th></tr></thead>
   <tbody>
-  <% sales.forEach(function (s) { %><tr><td>အရောင်း</td><td><%= s.n %> ဘောင်ချာ</td><td><%= PAYMENT[s.payment] || s.payment %></td><td class="num"><%= u.money(s.amount) %></td><td></td></tr><% }) %>
-  <% ledger.forEach(function (l) { %><tr><td><%= l.kind === 'income' ? 'ဝင်ငွေ' : 'အသုံးစရိတ်' %></td><td><%= LC[l.kind][l.category] || l.category %><%= l.note ? ' · ' + l.note : '' %> <span class="quiet">· <%= l.display_name || '' %></span></td><td><%= PAYMENT[l.method] || l.method %></td>
+  <% sales.forEach(function (s) { %><tr><td>Sale</td><td><%= s.n %> Voucher</td><td><%= PAYMENT[s.payment] || s.payment %></td><td class="num"><%= u.money(s.amount) %></td><td></td></tr><% }) %>
+  <% ledger.forEach(function (l) { %><tr><td><%= l.kind === 'income' ? 'Revenue' : 'Expenses' %></td><td><%= LC[l.kind][l.category] || l.category %><%= l.note ? ' · ' + l.note : '' %> <span class="quiet">· <%= l.display_name || '' %></span></td><td><%= PAYMENT[l.method] || l.method %></td>
     <td class="num"><%= l.kind === 'income' ? u.money(l.amount) : '' %></td><td class="num"><%= l.kind === 'expense' ? u.money(l.amount) : '' %></td></tr><% }) %>
-  <% pays.forEach(function (p) { %><tr><td>ဝယ်ယူမှု ငွေပေး</td><td><%= p.no %> · <%= p.supplier %></td><td><%= PAYMENT[p.method] || p.method %></td><td></td><td class="num"><%= u.money(p.amount) %></td></tr><% }) %>
+  <% pays.forEach(function (p) { %><tr><td>Purchase payment</td><td><%= p.no %> · <%= p.supplier %></td><td><%= PAYMENT[p.method] || p.method %></td><td></td><td class="num"><%= u.money(p.amount) %></td></tr><% }) %>
   </tbody>
 </table></div>
 <%- include('../partials/admin_bottom') %>

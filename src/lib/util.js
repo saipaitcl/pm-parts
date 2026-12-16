@@ -22,7 +22,7 @@ const CATEGORIES = {
 const CONDITIONS = {
   new: 'New',
   original: 'Original (OEM)',
-  used: 'Used / ဖြုတ်',
+  used: 'Used',
   refurb: 'Refurbished',
 };
 
@@ -32,21 +32,21 @@ const SHOPS = { SC: 'Kengtung WH', KT: 'Kengtung', PL: 'Tachileik Parlyan', SS: 
 const BRANDS = ['Dell', 'HP', 'Lenovo', 'Asus', 'Acer', 'Apple', 'MSI', 'Toshiba', 'Samsung', 'Microsoft', 'Huawei', 'Other'];
 
 const STATUSES = {
-  checking: 'ငွေစစ်ဆဲ',
-  confirmed: 'အတည်ပြုပြီး',
-  printing: 'ပစ္စည်း ပြင်ဆင်နေ',
-  ready: 'အဆင်သင့် (လာယူ/ပို့ရန်)',
-  shipped: 'ပို့ပြီး',
-  completed: 'ပြီးဆုံး',
-  cancelled: 'ပယ်ဖျက်',
+  checking: 'Payment pending',
+  confirmed: 'Confirmed',
+  printing: 'Preparing',
+  ready: 'Ready (pickup / delivery)',
+  shipped: 'Shipped',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
 };
 
-const DELIVERY = { pickup: 'ဆိုင်မှာ လာယူ', th: 'ထိုင်းဘက် ပို့', mm: 'မြန်မာဘက် ပို့' };
-const PAYMENT = { cash: 'ငွေသား', kbzpay: 'KBZPay', wave: 'Wave Pay', bank: 'Bank လွှဲ', promptpay: 'PromptPay (฿)', internal: 'Internal (ဆိုင်ချင်း စာရင်း)' };
+const DELIVERY = { pickup: 'Pick up at shop', th: 'Ship to Thailand', mm: 'Ship in Myanmar' };
+const PAYMENT = { cash: 'Cash', kbzpay: 'KBZPay', wave: 'Wave Pay', bank: 'Bank transfer', promptpay: 'PromptPay (฿)', internal: 'Internal (inter-shop account)' };
 const WEB_PAYMENT = ['kbzpay', 'wave', 'promptpay', 'cash'];
 
 // Other PM units that buy parts from PM Parts (internal sales at cost + margin)
-const INTERNAL_BUYERS = { SC: 'KT WH (SC)', SERVICE: 'Service (ပြင်ဆင်)', KT: 'PM KT', PL: 'PM Parlyan', SS: 'PM San Sai', TGI: 'PM TGI', YGN36: 'PM 36', SKT: 'PM Seit Kan Tar' };
+const INTERNAL_BUYERS = { SC: 'KT WH (SC)', SERVICE: 'Service (repair)', KT: 'PM KT', PL: 'PM Parlyan', SS: 'PM San Sai', TGI: 'PM TGI', YGN36: 'PM 36', SKT: 'PM Seit Kan Tar' };
 
 // The shop keeps its books in Kyat.
 function money(n) {
@@ -61,7 +61,7 @@ function thb(n, rate) {
 }
 
 function kyat(n) {
-  return Math.round(Number(n)).toLocaleString('en-US') + ' ကျပ်';
+  return Math.round(Number(n)).toLocaleString('en-US') + ' Ks';
 }
 
 function orderCode() {

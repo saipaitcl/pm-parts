@@ -1,10 +1,10 @@
 <%- include('../partials/admin_top') %>
-<div class="page-head" style="margin-top: 0"><div><h1>ဝယ်ယူမှု · Purchases</h1>
+<div class="page-head" style="margin-top: 0"><div><h1>Purchases</h1>
   <p class="quiet" style="margin: 4px 0 0">Supplier ဆီက ဝယ်တာ၊ KT WH (SC) က လွှဲယူတာ — Stock တိုးပြီး ဝယ်ဈေး (ပျမ်းမျှ) အလိုလို တွက်ပါတယ်</p></div>
-  <a class="btn btn-orange" href="/admin/purchases/new">+ ဝယ်ယူမှု အသစ်</a></div>
-<% if (owed > 0) { %><div class="alert" style="margin-bottom: 16px">ပေးရန် ကျန်ငွေ စုစုပေါင်း · <strong><%= u.money(owed) %></strong></div><% } %>
+  <a class="btn btn-orange" href="/admin/purchases/new">+ New purchase</a></div>
+<% if (owed > 0) { %><div class="alert" style="margin-bottom: 16px">Total owed · <strong><%= u.money(owed) %></strong></div><% } %>
 <div class="table-wrap"><table>
-  <thead><tr><th>ရက်စွဲ</th><th>နံပါတ်</th><th>Supplier</th><th class="num">Part</th><th class="num">စုစုပေါင်း</th><th class="num">ပေးပြီး</th><th class="num">ကျန်</th></tr></thead>
+  <thead><tr><th>Date</th><th>No.</th><th>Supplier</th><th class="num">Part</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Owed</th></tr></thead>
   <tbody>
   <% rows.forEach(function (r) { const left = Number(r.total) - Number(r.paid); %>
     <tr><td><%= String(r.purchase_date).slice(0, 10) %></td><td><a href="/admin/purchases/<%= r.id %>"><%= r.no %></a></td>
@@ -12,7 +12,7 @@
       <td class="num"><%= u.money(r.total) %></td><td class="num"><%= u.money(r.paid) %></td>
       <td class="num" style="<%= left > 0 ? 'color: #B42318; font-weight: 700' : '' %>"><%= left > 0 ? u.money(left) : '—' %></td></tr>
   <% }) %>
-  <% if (!rows.length) { %><tr><td colspan="7" class="quiet">ဝယ်ယူမှု မရှိသေးပါ — "+ ဝယ်ယူမှု အသစ်" နဲ့ Parts Stock စထည့်ပါ</td></tr><% } %>
+  <% if (!rows.length) { %><tr><td colspan="7" class="quiet">No purchases yet — "+ New purchase" to start adding stock</td></tr><% } %>
   </tbody>
 </table></div>
 <%- include('../partials/admin_bottom') %>

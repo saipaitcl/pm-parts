@@ -1,15 +1,15 @@
 <%- include('../partials/admin_top') %>
 <div class="page-head" style="margin-top: 0">
   <h1>Orders</h1>
-  <a class="btn btn-orange btn-sm" href="/admin/sales/new">+ ဘောင်ချာ အသစ်</a>
+  <a class="btn btn-orange btn-sm" href="/admin/sales/new">+ New voucher</a>
   <form class="search" method="get" action="/admin/orders">
     <% if (status) { %><input type="hidden" name="status" value="<%= status %>"><% } %>
-    <label for="q" class="sr-only">ရှာရန်</label><input id="q" name="q" value="<%= q %>" placeholder="Voucher / Order / အမည် / ဖုန်း">
-    <button class="btn btn-sm" type="submit">ရှာ</button>
+    <label for="q" class="sr-only">Search</label><input id="q" name="q" value="<%= q %>" placeholder="Voucher / Order / Name / Phone">
+    <button class="btn btn-sm" type="submit">Search</button>
   </form>
 </div>
 <nav class="tabs" aria-label="Status">
-  <a href="/admin/orders" class="<%= !status ? 'on' : '' %>">အားလုံး</a>
+  <a href="/admin/orders" class="<%= !status ? 'on' : '' %>">All</a>
   <% Object.entries(u.STATUSES).forEach(function ([k, v]) { %><a href="/admin/orders?status=<%= k %>" class="<%= status === k ? 'on' : '' %>"><%= v %></a><% }) %>
 </nav>
 <%- include('_orders_table', { orders }) %>

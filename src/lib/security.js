@@ -13,7 +13,7 @@ function csrf(req, res, next) {
 function checkCsrf(req, res, next) {
   const sent = (req.body && req.body._csrf) || req.get('x-csrf-token');
   if (!sent || sent !== req.session.csrf) {
-    return res.status(403).render('error', { title: 'ပြန်စမ်းပါ', message: 'စာမျက်နှာ သက်တမ်းကုန်သွားပါပြီ။ ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။' });
+    return res.status(403).render('error', { title: 'Try again', message: 'This page has expired. Please reload and try again.' });
   }
   next();
 }
@@ -40,7 +40,7 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024, files: 2 },
   fileFilter: (req, file, cb) => {
     if (IMAGE_TYPES[file.mimetype]) return cb(null, true);
-    const err = new Error('ပုံဖိုင် (JPG / PNG / WEBP) သာ တင်လို့ရပါတယ်');
+    const err = new Error('Only image files (JPG / PNG / WEBP) can be uploaded');
     err.code = 'BAD_TYPE';
     cb(err);
   },
@@ -52,8 +52,8 @@ function uploadSingle(field) {
   return (req, res, next) =>
     mw(req, res, (err) => {
       if (!err) return next();
-      const message = err.code === 'LIMIT_FILE_SIZE' ? 'ပုံက 10 MB ထက် ကြီးနေပါတယ်' : err.message;
-      res.status(400).render('error', { title: 'ပုံတင်လို့ မရပါ', message });
+      const message = err.code === 'LIMIT_FILE_SIZE' ? 'Image is larger than 10 MB' : err.message;
+      res.status(400).render('error', { title: 'Upload failed', message });
     });
 }
 
@@ -70,7 +70,7 @@ function requireLogin(req, res, next) {
 
 function requireOwner(req, res, next) {
   if (req.session.user && req.session.user.role === 'owner') return next();
-  res.status(403).render('admin/denied', { title: 'ခွင့်မရှိပါ' });
+  res.status(403).render('admin/denied', { title: 'No access' });
 }
 
 module.exports = { csrf, checkCsrf, uploadSingle, fileUrl, requireLogin, requireOwner, PUBLIC_DIR, PRIVATE_DIR };

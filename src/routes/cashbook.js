@@ -52,11 +52,11 @@ router.post('/expense', checkCsrf, async (req, res, next) => {
   try {
     const d = validDate(req.body.d) ? req.body.d : today();
     const isOwner = req.session.user.role === 'owner';
-    if (!isOwner && d !== today()) return res.redirect(`/admin/cashbook?d=${d}&e=` + encodeURIComponent('ယနေ့ စာရင်းကိုသာ ထည့်လို့ရပါတယ်'));
+    if (!isOwner && d !== today()) return res.redirect(`/admin/cashbook?d=${d}&e=` + encodeURIComponent('Only today can be entered'));
     const category = report.LEDGER_CATEGORIES.expense[req.body.category] ? req.body.category : 'other';
     const amount = Number(req.body.amount);
     const method = PAYMENT[req.body.method] && req.body.method !== 'internal' ? req.body.method : 'cash';
-    if (!(amount > 0)) return res.redirect(`/admin/cashbook?d=${d}&e=` + encodeURIComponent('ပမာဏ ဖြည့်ပါ'));
+    if (!(amount > 0)) return res.redirect(`/admin/cashbook?d=${d}&e=` + encodeURIComponent('Enter an amount'));
     await db.query("INSERT INTO ledger (entry_date, kind, category, amount, note, method, user_id) VALUES ($1,'expense',$2,$3,$4,$5,$6)",
       [d, category, amount, String(req.body.note || '').trim().slice(0, 300), method, req.session.user.id]);
     res.redirect('/admin/cashbook?d=' + d);
@@ -69,9 +69,9 @@ router.post('/close', checkCsrf, async (req, res, next) => {
     const d = validDate(req.body.d) ? req.body.d : today();
     const isOwner = req.session.user.role === 'owner';
     const data = await day(d);
-    if (!isOwner && (d !== today() || data.saved)) return res.redirect(`/admin/cashbook?d=${d}&e=` + encodeURIComponent('ပိတ်ပြီးသား — ပြင်ချင်ရင် Owner ကို ပြောပါ'));
+    if (!isOwner && (d !== today() || data.saved)) return res.redirect(`/admin/cashbook?d=${d}&e=` + encodeURIComponent('Already closed — ask the owner to change it'));
     const counted = Number(req.body.counted);
-    if (!(counted >= 0) || req.body.counted === '') return res.redirect(`/admin/cashbook?d=${d}&e=` + encodeURIComponent('ရေတွက်ထားတဲ့ ငွေသား ဖြည့်ပါ'));
+    if (!(counted >= 0) || req.body.counted === '') return res.redirect(`/admin/cashbook?d=${d}&e=` + encodeURIComponent('Enter the counted cash'));
     await db.query(
       `INSERT INTO cashbook (day, counted, expected, note, user_id) VALUES ($1,$2,$3,$4,$5)
        ON CONFLICT (day) DO UPDATE SET counted = EXCLUDED.counted, expected = EXCLUDED.expected, note = EXCLUDED.note, user_id = EXCLUDED.user_id, created_at = now()`,

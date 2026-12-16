@@ -1,26 +1,26 @@
 <%- include('../partials/admin_top') %>
 <div class="page-head" style="margin-top: 0"><h1>Back Office Sync</h1>
-  <form method="post" action="/admin/sync"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-orange" type="submit">ယခု Sync လုပ်မယ်</button></form>
+  <form method="post" action="/admin/sync"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-orange" type="submit">Sync now</button></form>
 </div>
-<% if (done) { %><div class="alert" role="status" style="margin-bottom: 16px; background: var(--ok-bg); color: var(--ok)">Sync ပြီးပါပြီ</div><% } %>
+<% if (done) { %><div class="alert" role="status" style="margin-bottom: 16px; background: var(--ok-bg); color: var(--ok)">Sync done</div><% } %>
 <div class="box" style="margin-bottom: 20px">
   <p style="margin: 0 0 8px">pmbusiness.cloud Back Office က <strong>ဈေး (฿ / ကျပ်)</strong>၊ <strong>ဆိုင်အလိုက် Stock</strong>၊ <strong>ပုံ</strong> ကို ၅ မိနစ်တစ်ခါ အလိုအလျောက် ယူပါတယ်။
   Back Office မှာ ဈေး/Stock ပြင်ရင် ဒီ website မှာ အလိုလို ပြောင်းပါမယ်။ ဒီမှာ ပြင်ရမှာက နာမည်၊ Part No.၊ ကိုက်ညီတဲ့ Model၊ ဖော်ပြချက်၊ Warranty နဲ့ ပြ/ဖျောက် ပဲ ဖြစ်ပါတယ်။</p>
   <p class="quiet" style="margin: 0">Back Office မှာ RAM · SSD/HDD · Laptop Battery/Charger · Cable/Adapter · Accessories အမျိုးအစားထဲက Laptop Part တွေကိုပဲ ယူပါတယ် (Desktop RAM, Mouse စတာတွေ မယူပါ)။ ကျပ်ဈေးပဲ ရှိတဲ့ Part တွေကို Settings က ငွေလဲနှုန်းနဲ့ ฿ ပြောင်းပြီးမှ online ဝယ်လို့ရပါမယ်။</p>
 </div>
 <div class="stats" style="margin-bottom: 20px">
-  <div class="stat"><div class="quiet">နောက်ဆုံး Sync</div><div class="n" style="font-size: 18px"><%= st.at ? new Date(st.at).toLocaleString('en-GB', { timeZone: 'Asia/Yangon' }) : '—' %></div></div>
+  <div class="stat"><div class="quiet">Last sync</div><div class="n" style="font-size: 18px"><%= st.at ? new Date(st.at).toLocaleString('en-GB', { timeZone: 'Asia/Yangon' }) : '—' %></div></div>
   <div class="stat"><div class="quiet">Back Office export</div><div class="n" style="font-size: 18px"><%= st.exportedAt ? new Date(st.exportedAt).toLocaleString('en-GB', { timeZone: 'Asia/Yangon' }) : '—' %></div></div>
   <div class="stat"><div class="quiet">Laptop Part</div><div class="n"><%= st.shown || 0 %></div></div>
-  <div class="stat"><div class="quiet">အခြေအနေ</div><div class="n" style="font-size: 18px; <%= st.ok ? 'color: var(--ok)' : 'color: #b42318' %>"><%= st.ok ? 'OK' : st.msg %></div></div>
+  <div class="stat"><div class="quiet">Status</div><div class="n" style="font-size: 18px; <%= st.ok ? 'color: var(--ok)' : 'color: #b42318' %>"><%= st.ok ? 'OK' : st.msg %></div></div>
 </div>
 <div class="table-wrap"><table>
-  <thead><tr><th>အမျိုးအစား</th><th class="num">Back Office က</th><th class="num">Website မှာ ပြ</th><th class="num">฿ ဈေးရှိ</th><th class="num">Stock ရှိ</th></tr></thead>
+  <thead><tr><th>Category</th><th class="num">From Back Office</th><th class="num">Show on website</th><th class="num">Priced</th><th class="num">In stock</th></tr></thead>
   <tbody>
   <% counts.forEach(function (c) { %>
     <tr><td><a href="/admin/products?cat=<%= c.category %>"><%= u.CATEGORIES[c.category] || c.category %></a></td><td class="num"><%= c.n %></td><td class="num"><%= c.shown %></td><td class="num"><%= c.priced %></td><td class="num"><%= c.instock %></td></tr>
   <% }) %>
-  <% if (!counts.length) { %><tr><td colspan="5" class="quiet">Back Office ကနေ ဘာမှ မရောက်သေးပါ</td></tr><% } %>
+  <% if (!counts.length) { %><tr><td colspan="5" class="quiet">Nothing received from Back Office yet</td></tr><% } %>
   </tbody>
 </table></div>
 <%- include('../partials/admin_bottom') %>

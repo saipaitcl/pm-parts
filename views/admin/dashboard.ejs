@@ -1,26 +1,26 @@
 <%- include('../partials/admin_top') %>
 <h1 style="font-size: 28px; margin-bottom: 20px">Dashboard</h1>
 <div class="stats">
-  <a class="stat" href="/admin/orders?status=checking" style="text-decoration: none"><div class="quiet">ငွေစစ်ရန်</div><div class="n" style="color: var(--warn)"><%= counts.checking || 0 %></div></a>
-  <a class="stat" href="/admin/orders?status=confirmed" style="text-decoration: none"><div class="quiet">ပြင်ဆင်ရန်</div><div class="n"><%= (counts.confirmed || 0) %></div></a>
-  <a class="stat" href="/admin/orders?status=printing" style="text-decoration: none"><div class="quiet">ပြင်ဆင်နေဆဲ</div><div class="n"><%= counts.printing || 0 %></div></a>
-  <a class="stat" href="/admin/orders?status=ready" style="text-decoration: none"><div class="quiet">ပို့/လာယူရန်</div><div class="n"><%= counts.ready || 0 %></div></a>
-  <div class="stat"><div class="quiet">ယနေ့ · <%= today.n %> orders</div><div class="n"><%= u.money(today.sum) %></div></div>
-  <div class="stat"><div class="quiet">ဒီလ · <%= month.n %> orders</div><div class="n"><%= u.money(month.sum) %></div></div>
+  <a class="stat" href="/admin/orders?status=checking" style="text-decoration: none"><div class="quiet">To verify payment</div><div class="n" style="color: var(--warn)"><%= counts.checking || 0 %></div></a>
+  <a class="stat" href="/admin/orders?status=confirmed" style="text-decoration: none"><div class="quiet">To prepare</div><div class="n"><%= (counts.confirmed || 0) %></div></a>
+  <a class="stat" href="/admin/orders?status=printing" style="text-decoration: none"><div class="quiet">Preparing</div><div class="n"><%= counts.printing || 0 %></div></a>
+  <a class="stat" href="/admin/orders?status=ready" style="text-decoration: none"><div class="quiet">To ship / pick up</div><div class="n"><%= counts.ready || 0 %></div></a>
+  <div class="stat"><div class="quiet">Today · <%= today.n %> orders</div><div class="n"><%= u.money(today.sum) %></div></div>
+  <div class="stat"><div class="quiet">This month · <%= month.n %> orders</div><div class="n"><%= u.money(month.sum) %></div></div>
 </div>
 <% if (pnl) { %>
   <a class="box" href="/admin/reports" style="margin-bottom: 24px; text-decoration: none; flex-direction: row; flex-wrap: wrap; gap: 24px; align-items: center">
-    <div><div class="quiet">ဒီလ ဝင်ငွေ</div><div class="num" style="font-size: 22px"><%= u.money(pnl.revenue) %></div></div>
-    <div><div class="quiet">ကုန်ကျ (ပစ္စည်း + အသုံးစရိတ်)</div><div class="num" style="font-size: 22px"><%= u.money(pnl.cogs + pnl.expenseTotal) %></div></div>
-    <div><div class="quiet">ဒီလ အမြတ်/အရှုံး</div><div class="num" style="font-size: 22px; color: <%= pnl.net >= 0 ? 'var(--ok)' : '#B42318' %>"><%= u.money(pnl.net) %></div></div>
+    <div><div class="quiet">Revenue this month</div><div class="num" style="font-size: 22px"><%= u.money(pnl.revenue) %></div></div>
+    <div><div class="quiet">Costs (goods + expenses)</div><div class="num" style="font-size: 22px"><%= u.money(pnl.cogs + pnl.expenseTotal) %></div></div>
+    <div><div class="quiet">Profit / Loss this month</div><div class="num" style="font-size: 22px; color: <%= pnl.net >= 0 ? 'var(--ok)' : '#B42318' %>"><%= u.money(pnl.net) %></div></div>
     <span class="go" style="margin-left: auto; color: var(--orange-text); font-weight: 700">Profit &amp; Loss →</span>
   </a>
 <% } %>
 <% if (lowStock.length) { %>
-  <div class="box" style="margin-bottom: 24px"><h2>Stock နည်းနေပြီ</h2>
+  <div class="box" style="margin-bottom: 24px"><h2>Low stock</h2>
     <% lowStock.forEach(function (p) { %><div class="sum"><span><%= p.name %></span><span class="num" style="color: var(--warn)"><%= p.stock_qty %></span></div><% }) %>
   </div>
 <% } %>
-<h2 style="font-size: 20px; margin-bottom: 12px">နောက်ဆုံး Orders</h2>
+<h2 style="font-size: 20px; margin-bottom: 12px">Latest orders</h2>
 <%- include('_orders_table', { orders: recent }) %>
 <%- include('../partials/admin_bottom') %>

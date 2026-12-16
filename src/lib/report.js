@@ -5,19 +5,19 @@ const REVENUE_STATUSES = ['confirmed', 'printing', 'ready', 'shipped', 'complete
 
 const LEDGER_CATEGORIES = {
   income: {
-    offline_sale: 'ဆိုင်/B2B အရောင်း (website ပြင်ပ)',
-    other_income: 'အခြား ဝင်ငွေ',
+    offline_sale: 'Shop / B2B sales (off website)',
+    other_income: 'Other income',
   },
   expense: {
-    rent: 'ဆိုင်ခန်းခ',
-    salary: 'လစာ',
-    electricity: 'လျှပ်စစ်',
-    parts: 'ဆိုင်သုံး ပစ္စည်း / ပြင်ဆင်',
-    shipping: 'ပို့ခ',
-    marketing: 'ကြော်ငြာ',
-    internet: 'Internet / ဖုန်း',
-    equipment: 'စက်ပစ္စည်း ဝယ်',
-    other: 'အခြား ကုန်ကျ',
+    rent: 'Shop rent',
+    salary: 'Salary',
+    electricity: 'Electricity',
+    parts: 'Shop supplies / Repairs',
+    shipping: 'Shipping',
+    marketing: 'Advertising',
+    internet: 'Internet / Phone',
+    equipment: 'Equipment',
+    other: 'Other expense',
   },
 };
 
