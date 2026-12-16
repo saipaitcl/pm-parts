@@ -88,9 +88,13 @@ function unitPrice(product, choiceIdx) {
 // SQL expression for the next voucher number, e.g. V2612-0007 (year-month in Myanmar time + running number).
 const VOUCHER_SQL = "'V' || to_char(now() AT TIME ZONE 'Asia/Yangon', 'YYMM') || '-' || lpad(nextval('voucher_seq')::text, 4, '0')";
 
+// Category pictures that are photos instead of the drawings
+const CAT_ART = { screen: '/static/img/cat/screen.webp' };
+
 // Picture for a part: own upload, else Back Office photo, else the category drawing.
 function partImage(p) {
-  return p.image || p.bo_image || `/static/img/cat/${CATEGORIES[p.category] ? p.category : 'other'}.svg`;
+  const cat = CATEGORIES[p.category] ? p.category : 'other';
+  return p.image || p.bo_image || CAT_ART[cat] || `/static/img/cat/${cat}.svg`;
 }
 
 module.exports = { SHOPS, INTERNAL_BUYERS, WEB_PAYMENT, partImage, money, thb, baht: money, VOUCHER_SQL, CATEGORIES, CONDITIONS, BRANDS, STATUSES, DELIVERY, PAYMENT, kyat, orderCode, slugify, unitPrice };
