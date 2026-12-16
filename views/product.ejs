@@ -6,6 +6,9 @@
       <div class="thumb">
         <img src="<%= u.partImage(p) %>" alt="<%= p.name %>" class="<%= p.image || p.bo_image ? '' : 'cat-art' %>">
       </div>
+      <% const gal = [p.image].concat(Array.isArray(p.gallery) ? p.gallery : []).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i); %>
+      <% if (gal.length > 1) { %><div class="gal" role="list"><% gal.forEach(function (g, i) { %><button type="button" role="listitem" class="<%= i === 0 ? 'on' : '' %>" data-src="<%= g %>" aria-label="Photo <%= i + 1 %>"><img src="<%= g %>" alt="" loading="lazy"></button><% }) %></div>
+      <script>document.querySelectorAll('.gal button').forEach(function (b) { b.addEventListener('click', function () { document.querySelector('.pd-media .thumb img').src = b.dataset.src; document.querySelectorAll('.gal button').forEach(function (x) { x.classList.toggle('on', x === b); }); }); });</script><% } %>
     </div>
     <div class="pd-info">
       <div style="display: flex; flex-direction: column; gap: 10px">
@@ -18,7 +21,7 @@
           <% if (p.warranty) { %><tr><th>Warranty</th><td><%= p.warranty %></td></tr><% } %>
           <% if (p.compatible) { %><tr><th>Compatible</th><td><%- p.compatible.split('\n').map(s => s.trim()).filter(Boolean).map(s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])).join('<br>') %></td></tr><% } %>
         </table>
-        <% if (p.description) { %><p class="muted" style="margin: 0; font-size: 16px"><%= p.description %></p><% } %>
+        <% if (p.description) { %><p class="muted" style="margin: 0; font-size: 16px; white-space: pre-line"><%= p.description %></p><% } %>
         <div class="price" id="price" data-base="<%= p.base_price === null ? '' : p.base_price %>"><%= p.base_price === null ? 'Ask for price' : u.money(p.base_price) %></div>
         <% if (p.base_price !== null && u.thb(p.base_price, settings.mmk_rate)) { %><div class="quiet">≈ <%= u.thb(p.base_price, settings.mmk_rate) %> (PromptPay)</div><% } %>
       </div>

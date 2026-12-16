@@ -10,6 +10,12 @@ const CATEGORIES = {
   body: 'Hinge / Case / Body',
   fan: 'Fan / Cooling',
   board: 'Board / Chip / Port',
+  cpu: 'CPU',
+  mainboard: 'Motherboard',
+  gpu: 'Graphics Card',
+  psu: 'Power Supply (PSU)',
+  casing: 'PC Case / Case Fan',
+  ups: 'UPS / UPS Battery',
   other: 'Other / Accessories',
 };
 

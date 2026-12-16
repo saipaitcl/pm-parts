@@ -3,3 +3,4 @@ node_modules
 ADMIN-PASSWORD.txt
 uploads/*
 bo-sync/*.json
+fb-import/
