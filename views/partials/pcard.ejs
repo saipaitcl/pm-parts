@@ -1,15 +1,16 @@
-<div class="pcard">
-  <a class="thumb" href="/p/<%= p.slug %>" aria-label="<%= p.name %>">
+<a class="pcard sp" href="/p/<%= p.slug %>">
+  <span class="thumb">
     <img src="<%= u.partImage(p) %>" alt="" loading="lazy" class="<%= p.image || p.bo_image ? '' : 'cat-art' %>">
-    <% if (p.track_stock) { %><span class="badge <%= p.stock_qty > 0 ? 'ok' : 'pre' %>"><%= p.stock_qty > 0 ? 'In stock' : (p.allow_preorder ? 'Pre-order' : 'Out of stock') %></span><% } %>
-  </a>
-  <div class="quiet" style="font-size: 13px"><%= [p.brand, u.CONDITIONS[p.condition]].filter(Boolean).join(' · ') %></div>
-  <h3><%= p.name %></h3>
-  <% if (p.part_no) { %><div class="quiet" style="font-size: 13px">P/N <%= p.part_no %></div><% } %>
-  <% if (p.short_note) { %><div class="quiet"><%= p.short_note %></div><% } %>
-  <div class="price" style="font-size: 18px; <%= p.base_price === null ? 'color: var(--muted)' : '' %>">
-    <%= p.base_price === null ? 'Ask for price' : u.money(p.base_price) %>
-    <% if (p.base_price !== null && u.thb(p.base_price, settings.mmk_rate)) { %><div class="quiet" style="font-size: 13px; font-weight: 400">≈ <%= u.thb(p.base_price, settings.mmk_rate) %></div><% } %>
-  </div>
-  <a class="btn btn-sm" href="/p/<%= p.slug %>"><%= p.base_price === null ? 'Ask price' : 'View' %></a>
-</div>
+    <% if (u.CONDITIONS[p.condition]) { %><span class="sp-cond <%= p.condition === 'new' ? 'new' : '' %>"><%= u.CONDITIONS[p.condition] %></span><% } %>
+  </span>
+  <span class="sp-body">
+    <% if (p.brand) { %><span class="sp-brand"><%= p.brand %></span><% } %>
+    <span class="sp-name"><%= p.name %></span>
+    <% if (p.short_note) { %><span class="sp-note"><%= p.short_note %></span><% } %>
+    <span class="sp-foot">
+      <span class="sp-price<%= p.base_price === null ? ' ask' : '' %>"><%= p.base_price === null ? 'Ask for price' : u.money(p.base_price) %></span>
+      <% if (p.track_stock) { %><span class="sp-stock <%= p.stock_qty > 0 ? 'ok' : '' %>"><%= p.stock_qty > 0 ? 'In stock' : (p.allow_preorder ? 'Pre-order' : 'Out of stock') %></span><% } %>
+    </span>
+    <% if (p.base_price !== null && u.thb(p.base_price, settings.mmk_rate)) { %><span class="sp-note">≈ <%= u.thb(p.base_price, settings.mmk_rate) %></span><% } %>
+  </span>
+</a>

@@ -1,71 +1,73 @@
 <%- include('partials/head') %><%- include('partials/header') %>
-<section class="hero">
-  <div class="wrap">
-    <div class="hero-text">
-      <span class="pill">PM Computer · Laptop Parts</span>
-      <h1>Looking for a laptop part? Find it at <span>PM Parts</span></h1>
-      <p>Laptop Model ဒါမှမဟုတ် Part Number ရိုက်ရှာလိုက်ရုံပါပဲ — Screen၊ Keyboard၊ Battery၊ Adapter၊ RAM၊ SSD အစုံ။ ဆိုင်မှာ တပ်ဆင်ပေး ဒါမှမဟုတ် ပို့ပေးပါတယ်။</p>
-      <form class="search" action="/catalog" method="get" role="search" style="max-width: 560px">
-        <label for="hq" class="sr-only">Search parts</label>
-        <input id="hq" type="search" name="q" placeholder="e.g. Dell 5480 keyboard / HP 14 battery / 45W adapter">
-        <button class="btn btn-orange" type="submit">Search</button>
-      </form>
-      <div class="ticks"><span>✓ Search by model</span><span>✓ Installation at shop</span><span>✓ KBZPay · Wave · PromptPay</span></div>
+<div class="wrap shop-home">
+
+<section class="sb-row">
+  <div class="sb-main">
+    <div class="sb-text">
+      <span class="sb-tag">PM PARTS</span>
+      <h1>Laptop Part မှန်သမျှ<br>တစ်နေရာတည်းမှာ</h1>
+      <p>Screen၊ Keyboard၊ Battery၊ Adapter၊ RAM၊ SSD — ဆိုင်မှာ တပ်ဆင်ပေး ဒါမှမဟုတ် ပို့ပေးပါတယ်။</p>
+      <a class="sb-btn" href="/catalog">Shop now</a>
     </div>
+    <img class="sb-art" src="/static/img/cat/screen.webp?v=3" alt="">
+  </div>
+  <div class="sb-side">
+    <div class="sb-card warm"><b>ဆိုင်မှာ တပ်ဆင်ပေး</b><span>Part ဝယ်ပြီး ဆိုင်မှာ တန်းတပ်ပေး</span></div>
+    <div class="sb-card cool"><b>KBZPay · Wave · PromptPay</b><span>လွှဲပြီး Slip တင်ရုံ — ဝန်ထမ်းက အတည်ပြုပေး</span></div>
   </div>
 </section>
 
-<section class="section"><div class="wrap">
-  <div class="section-title"><h2>Shop by category</h2><p>Choose a category</p></div>
-  <div class="cards">
-    <a class="card" href="/catalog?cat=screen"><img class="card-art" src="/static/img/cat/screen.webp?v=3" alt=""><h3>Screen / LCD</h3><p>Laptop Screen, Touch Screen, LCD Cable</p><span class="go"><%= counts.screen ? counts.screen + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=keyboard"><img class="card-art" src="/static/img/cat/keyboard.svg" alt=""><h3>Keyboard</h3><p>US Layout, Backlit / non-backlit, Palmrest Keyboard</p><span class="go"><%= counts.keyboard ? counts.keyboard + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=battery"><img class="card-art" src="/static/img/cat/battery.svg" alt=""><h3>Battery</h3><p>Original and Replacement Battery</p><span class="go"><%= counts.battery ? counts.battery + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=charger"><img class="card-art" src="/static/img/cat/charger.svg" alt=""><h3>Adapter / Charger</h3><p>Dell, HP, Lenovo, Type-C Adapter</p><span class="go"><%= counts.charger ? counts.charger + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=ram"><img class="card-art" src="/static/img/cat/ram.svg" alt=""><h3>RAM</h3><p>DDR3 · DDR4 · DDR5 Laptop RAM</p><span class="go"><%= counts.ram ? counts.ram + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=ssd"><img class="card-art" src="/static/img/cat/ssd.svg" alt=""><h3>SSD / HDD</h3><p>SATA SSD, NVMe M.2 SSD, HDD</p><span class="go"><%= counts.ssd ? counts.ssd + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=body"><img class="card-art" src="/static/img/cat/body.svg" alt=""><h3>Hinge / Case</h3><p>Hinge, Top Cover, Bottom Case</p><span class="go"><%= counts.body ? counts.body + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=fan"><img class="card-art" src="/static/img/cat/fan.svg" alt=""><h3>Fan / Cooling</h3><p>CPU Fan, Heatsink</p><span class="go"><%= counts.fan ? counts.fan + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=board"><img class="card-art" src="/static/img/cat/board.svg" alt=""><h3>Board / Port</h3><p>DC Jack, Charging Port, Board</p><span class="go"><%= counts.board ? counts.board + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=cpu"><img class="card-art" src="/static/img/cat/cpu.svg" alt=""><h3>CPU</h3><p>Intel 10th – 14th Gen Desktop CPU</p><span class="go"><%= counts.cpu ? counts.cpu + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=mainboard"><img class="card-art" src="/static/img/cat/mainboard.svg" alt=""><h3>Motherboard</h3><p>H110 · B85 · H410 · H510 · H610</p><span class="go"><%= counts.mainboard ? counts.mainboard + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=gpu"><img class="card-art" src="/static/img/cat/gpu.svg" alt=""><h3>Graphics Card</h3><p>GTX · RTX Graphics Card</p><span class="go"><%= counts.gpu ? counts.gpu + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=psu"><img class="card-art" src="/static/img/cat/psu.svg" alt=""><h3>Power Supply</h3><p>450W – 1200W PSU</p><span class="go"><%= counts.psu ? counts.psu + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=casing"><img class="card-art" src="/static/img/cat/casing.svg" alt=""><h3>PC Case / Fan</h3><p>Casing, Case Fan, I/O Shield</p><span class="go"><%= counts.casing ? counts.casing + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=ups"><img class="card-art" src="/static/img/cat/ups.svg" alt=""><h3>UPS</h3><p>UPS and UPS Battery</p><span class="go"><%= counts.ups ? counts.ups + ' items →' : 'View →' %></span></a>
-    <a class="card" href="/catalog?cat=other"><img class="card-art" src="/static/img/cat/other.svg" alt=""><h3>Accessories</h3><p>Keyboard, Mouse, Webcam, WiFi</p><span class="go"><%= counts.other ? counts.other + ' items →' : 'View →' %></span></a>
+<section class="trust">
+  <span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Laptop Model နဲ့ ရှာ</span>
+  <span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>ဆိုင်မှာ တပ်ဆင်ပေး</span>
+  <span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>ထိုင်း/မြန်မာ ပို့ပေး</span>
+  <span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Model ကိုက်/မကိုက် အရင်စစ်ပေး</span>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Categories</h2><a href="/catalog">View all ›</a></div>
+  <div class="sc-grid">
+    <a class="sc-item" href="/catalog?cat=screen"><span class="sc-ic"><img src="/static/img/cat/screen.webp?v=3" alt=""></span><span>Screen / LCD</span><% if (counts.screen) { %><small><%= counts.screen %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=keyboard"><span class="sc-ic"><img src="/static/img/cat/keyboard.svg" alt=""></span><span>Keyboard</span><% if (counts.keyboard) { %><small><%= counts.keyboard %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=battery"><span class="sc-ic"><img src="/static/img/cat/battery.svg" alt=""></span><span>Battery</span><% if (counts.battery) { %><small><%= counts.battery %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=charger"><span class="sc-ic"><img src="/static/img/cat/charger.svg" alt=""></span><span>Adapter / Charger</span><% if (counts.charger) { %><small><%= counts.charger %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=ram"><span class="sc-ic"><img src="/static/img/cat/ram.svg" alt=""></span><span>RAM</span><% if (counts.ram) { %><small><%= counts.ram %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=ssd"><span class="sc-ic"><img src="/static/img/cat/ssd.svg" alt=""></span><span>SSD / HDD</span><% if (counts.ssd) { %><small><%= counts.ssd %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=body"><span class="sc-ic"><img src="/static/img/cat/body.svg" alt=""></span><span>Hinge / Case</span><% if (counts.body) { %><small><%= counts.body %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=fan"><span class="sc-ic"><img src="/static/img/cat/fan.svg" alt=""></span><span>Fan / Cooling</span><% if (counts.fan) { %><small><%= counts.fan %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=board"><span class="sc-ic"><img src="/static/img/cat/board.svg" alt=""></span><span>Board / Port</span><% if (counts.board) { %><small><%= counts.board %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=cpu"><span class="sc-ic"><img src="/static/img/cat/cpu.svg" alt=""></span><span>CPU</span><% if (counts.cpu) { %><small><%= counts.cpu %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=mainboard"><span class="sc-ic"><img src="/static/img/cat/mainboard.svg" alt=""></span><span>Motherboard</span><% if (counts.mainboard) { %><small><%= counts.mainboard %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=gpu"><span class="sc-ic"><img src="/static/img/cat/gpu.svg" alt=""></span><span>Graphics Card</span><% if (counts.gpu) { %><small><%= counts.gpu %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=psu"><span class="sc-ic"><img src="/static/img/cat/psu.svg" alt=""></span><span>Power Supply</span><% if (counts.psu) { %><small><%= counts.psu %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=casing"><span class="sc-ic"><img src="/static/img/cat/casing.svg" alt=""></span><span>PC Case / Fan</span><% if (counts.casing) { %><small><%= counts.casing %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=ups"><span class="sc-ic"><img src="/static/img/cat/ups.svg" alt=""></span><span>UPS</span><% if (counts.ups) { %><small><%= counts.ups %> items</small><% } %></a>
+    <a class="sc-item" href="/catalog?cat=other"><span class="sc-ic"><img src="/static/img/cat/other.svg" alt=""></span><span>Accessories</span><% if (counts.other) { %><small><%= counts.other %> items</small><% } %></a>
   </div>
-</div></section>
+</section>
 
 <% if (featured.length) { %>
-<section class="section band-white"><div class="wrap">
-  <div class="section-title"><h2>Popular Parts</h2><p>Best-selling parts</p></div>
-  <div class="grid"><% featured.forEach(function (p) { %><%- include('partials/pcard', { p }) %><% }) %></div>
-  <div style="margin-top: 28px"><a class="btn btn-ghost" href="/catalog">View all →</a></div>
-</div></section>
+<section class="plist">
+  <div class="panel-head accent"><h2>Popular Parts</h2><a href="/catalog">View all ›</a></div>
+  <div class="sgrid"><% featured.forEach(function (p) { %><%- include('partials/pcard', { p }) %><% }) %></div>
+</section>
 <% } %>
 
-<section class="section"><div class="wrap">
-  <div class="section-title"><h2>How to order</h2><p>How to order in 4 steps</p></div>
-  <div class="steps">
-    <div class="step"><b>1</b><h3>Search</h3><p>Laptop Model ဒါမှမဟုတ် Part Number နဲ့ ရှာပါ။ မသေချာရင် ဆိုင်ကို ဓာတ်ပုံပို့ပြီး မေးပါ။</p></div>
-    <div class="step"><b>2</b><h3>Add to cart</h3><p>လိုချင်တဲ့ Part ကို ခြင်းတောင်းထဲ ထည့်ပါ။</p></div>
-    <div class="step"><b>3</b><h3>Pay &amp; upload slip</h3><p>PromptPay၊ KBZPay၊ Wave နဲ့ လွှဲပြီး slip တင်ပါ။ ဝန်ထမ်းက အတည်ပြုပေးမယ်။</p></div>
-    <div class="step"><b>4</b><h3>Pick up or delivery</h3><p>ဆိုင်မှာ လာယူ/တပ်ဆင် ဒါမှမဟုတ် ထိုင်း/မြန်မာ ဘက် ပို့ပေး။</p></div>
-  </div>
-</div></section>
+<section class="howto">
+  <div><b>1</b><span><strong>Search</strong>Laptop Model ဒါမှမဟုတ် Part Number နဲ့ ရှာ</span></div>
+  <div><b>2</b><span><strong>Add to cart</strong>လိုချင်တဲ့ Part ကို Cart ထဲ ထည့်</span></div>
+  <div><b>3</b><span><strong>Pay &amp; upload slip</strong>PromptPay၊ KBZPay၊ Wave နဲ့ လွှဲပြီး Slip တင်</span></div>
+  <div><b>4</b><span><strong>Pick up or delivery</strong>ဆိုင်မှာ ယူ/တပ်ဆင် ဒါမှမဟုတ် ပို့ပေး</span></div>
+</section>
 
-<section class="section dark"><div class="wrap">
-  <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 16px">
-    <div class="kicker">NOT SURE WHICH PART?</div>
-    <h2>Not sure which part? Ask us</h2>
-    <p style="margin: 0">Laptop အောက်ခြေက Model Sticker ဒါမှမဟုတ် Part ရဲ့ ဓာတ်ပုံပို့ပေးရင် ကိုက်ညီတဲ့ Part ကို ရှာပေးပါမယ်။</p>
-    <div class="row">
-      <% if (settings.shop_phone) { %><a class="btn btn-orange" href="tel:<%= settings.shop_phone.replace(/\s/g,'') %>">Call · <%= settings.shop_phone %></a><% } %>
-      <% (settings.contact_links || '').split('\n').map(s => s.trim()).filter(s => /^https?:\/\//.test(s)).forEach(function (l) { %>
-        <a class="btn btn-ghost" href="<%= l %>" rel="noopener" target="_blank"><%= l.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] %></a>
-      <% }) %>
-    </div>
+<section class="helpband">
+  <div><b>ဘယ် Part လဲ မသေချာဘူးလား?</b><span>Laptop အောက်ခြေက Model Sticker ဒါမှမဟုတ် Part ဓာတ်ပုံပို့ပေးရင် ကိုက်ညီတဲ့ Part ကို ရှာပေးပါမယ်။</span></div>
+  <div class="hb-btns">
+    <% if (settings.shop_phone) { %><a class="hb-call" href="tel:<%= settings.shop_phone.replace(/\s/g,'') %>">Call · <%= settings.shop_phone %></a><% } %>
+    <% (settings.contact_links || '').split('\n').map(s => s.trim()).filter(s => /^https?:\/\//.test(s)).forEach(function (l) { %>
+      <a class="hb-link" href="<%= l %>" rel="noopener" target="_blank"><%= l.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] %></a>
+    <% }) %>
   </div>
-</div></section>
+</section>
+</div>
 <%- include('partials/footer') %>
