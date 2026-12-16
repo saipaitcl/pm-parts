@@ -10,8 +10,9 @@
       <optgroup label="အသုံးစရိတ် (Expense)"><% Object.entries(LC.expense).forEach(function ([k, v]) { %><option value="expense:<%= k %>"><%= v %></option><% }) %></optgroup>
       <optgroup label="ဝင်ငွေ (Income)"><% Object.entries(LC.income).forEach(function ([k, v]) { %><option value="income:<%= k %>"><%= v %></option><% }) %></optgroup>
     </select></div>
-    <div class="field"><label for="amount">ပမာဏ (฿)</label><input class="input" id="amount" type="number" name="amount" min="0.01" step="0.01" required></div>
-    <div class="field"><label for="cost">ပစ္စည်း ကုန်ကျ (฿) — ပြင်ပ အရောင်းအတွက်သာ</label><input class="input" id="cost" type="number" name="cost" min="0" step="0.01"></div>
+    <div class="field"><label for="method">ပေးချေပုံ</label><select id="method" name="method"><% Object.entries(u.PAYMENT).filter(([k]) => k !== 'internal').forEach(function ([k, v]) { %><option value="<%= k %>"><%= v %></option><% }) %></select></div>
+    <div class="field"><label for="amount">ပမာဏ (ကျပ်)</label><input class="input" id="amount" type="number" name="amount" min="0.01" step="0.01" required></div>
+    <div class="field"><label for="cost">ပစ္စည်း ကုန်ကျ (ကျပ်) — ပြင်ပ အရောင်းအတွက်သာ</label><input class="input" id="cost" type="number" name="cost" min="0" step="0.01"></div>
     <div class="field" style="grid-column: 1 / -1"><label for="note">မှတ်ချက်</label><input class="input" id="note" name="note" maxlength="300" placeholder="ဥပမာ · ဒီဇင်ဘာ ဆိုင်ခန်းခ / ABC ကုမ္ပဏီ logo 50 ခု"></div>
   </div>
   <div><button class="btn btn-orange" type="submit">ထည့်မယ်</button></div>
@@ -26,12 +27,12 @@
       <td style="white-space: nowrap"><%= String(l.entry_date).slice(0, 10) %></td>
       <td><span class="st <%= l.kind === 'income' ? 'st-completed' : 'st-checking' %>"><%= l.kind === 'income' ? 'ဝင်ငွေ' : 'ထွက်ငွေ' %></span> <%= (LC[l.kind] || {})[l.category] || l.category %></td>
       <td><%= l.note %><% if (l.display_name) { %><br><span class="quiet"><%= l.display_name %></span><% } %></td>
-      <td class="num" style="text-align: right"><%= l.kind === 'income' ? u.baht(l.amount) : '' %></td>
-      <td class="num" style="text-align: right"><%= l.kind === 'expense' ? u.baht(l.amount) : (l.cost !== null ? 'cost ' + u.baht(l.cost) : '') %></td>
+      <td class="num" style="text-align: right"><%= l.kind === 'income' ? u.money(l.amount) : '' %></td>
+      <td class="num" style="text-align: right"><%= l.kind === 'expense' ? u.money(l.amount) : (l.cost !== null ? 'cost ' + u.money(l.cost) : '') %></td>
       <td><form method="post" action="/admin/ledger/<%= l.id %>/delete" data-confirm="ဖျက်မှာ သေချာလား"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-ghost" aria-label="ဖျက်ရန်">ဖျက်</button></form></td>
     </tr>
     <% }) %>
-    <% if (entries.length) { %><tr style="background: var(--soft)"><td colspan="3"><strong>စုစုပေါင်း</strong></td><td class="num" style="text-align: right"><strong><%= u.baht(ti) %></strong></td><td class="num" style="text-align: right"><strong><%= u.baht(te) %></strong></td><td></td></tr><% } %>
+    <% if (entries.length) { %><tr style="background: var(--soft)"><td colspan="3"><strong>စုစုပေါင်း</strong></td><td class="num" style="text-align: right"><strong><%= u.money(ti) %></strong></td><td class="num" style="text-align: right"><strong><%= u.money(te) %></strong></td><td></td></tr><% } %>
   </tbody>
 </table></div>
 <script src="/static/js/admin.js"></script>

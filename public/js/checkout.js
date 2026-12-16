@@ -4,7 +4,7 @@
   var grand = document.getElementById('grand');
   var sub = Number(grand.dataset.sub), rate = Number(grand.dataset.rate);
   function val(name) { var r = form.querySelector('input[name=' + name + ']:checked'); return r ? r.value : ''; }
-  function fmt(n) { return '฿' + n.toLocaleString('en-US'); }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US') + ' Ks'; }
   function update() {
     var del = form.querySelector('input[name=delivery]:checked');
     var ship = Number(del ? del.dataset.ship : 0);
@@ -16,8 +16,8 @@
     form.querySelectorAll('[data-pay]').forEach(function (el) { el.hidden = el.dataset.pay.split(' ').indexOf(pay) < 0; });
     document.getElementById('ship').textContent = fmt(ship);
     grand.textContent = fmt(sub + ship);
-    var mmk = document.getElementById('mmk');
-    if (mmk && rate) mmk.textContent = Math.round((sub + ship) * rate).toLocaleString('en-US') + ' ကျပ်';
+    var thb = document.getElementById('thb');
+    if (thb && rate) thb.textContent = '฿' + Math.ceil((sub + ship) / rate).toLocaleString('en-US');
   }
   form.addEventListener('change', update);
   update();

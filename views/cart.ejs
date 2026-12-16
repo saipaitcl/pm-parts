@@ -15,7 +15,7 @@
             <% if (l.text) { %><div>စာ · “<%= l.text %>”</div><% } %>
             <% if (l.photo) { %><div>ဓာတ်ပုံ တင်ပြီး ✓</div><% } %>
             <% if (l.preorder) { %><div style="color: var(--warn)">Pre-order — stock မလောက်လို့ မှာပေးရမယ်</div><% } %>
-            <div class="num" style="color: var(--ink); font-size: 15px"><%= u.baht(l.unit) %> × <%= l.qty %></div>
+            <div class="num" style="color: var(--ink); font-size: 15px"><%= u.money(l.unit) %> × <%= l.qty %></div>
           </div>
           <form method="post" action="/cart/update" class="inline-form">
             <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="index" value="<%= l.index %>">
@@ -29,7 +29,7 @@
     </div></div>
     <aside class="side-col"><div class="box">
       <h2>Summary</h2>
-      <div class="sum total"><span>Subtotal</span><span class="price"><%= u.baht(subtotal) %></span></div>
+      <div class="sum total"><span>Subtotal</span><span class="price"><%= u.money(subtotal) %></span></div>
       <p class="quiet" style="margin: 0">ပို့ခကို နောက်တစ်ဆင့်မှာ တွက်ပေးမယ်</p>
       <a class="btn btn-orange btn-block" href="/checkout">Checkout</a>
       <a class="btn btn-ghost btn-block" href="/catalog">Continue shopping</a>

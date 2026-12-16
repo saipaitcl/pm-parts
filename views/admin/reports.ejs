@@ -7,11 +7,11 @@
 <%- include('_range', { action: '/admin/reports' }) %>
 
 <div class="stats">
-  <div class="stat"><div class="quiet">ဝင်ငွေ စုစုပေါင်း</div><div class="n"><%= u.baht(sum.revenue) %></div><div class="quiet"><%= sum.orders %> orders</div></div>
-  <div class="stat"><div class="quiet">ပစ္စည်း ကုန်ကျ (COGS)</div><div class="n"><%= u.baht(sum.cogs) %></div></div>
-  <div class="stat"><div class="quiet">Gross profit</div><div class="n" style="<%= neg(sum.gross) %>"><%= u.baht(sum.gross) %></div><div class="quiet">margin <%= pct(sum.grossMargin) %></div></div>
-  <div class="stat"><div class="quiet">အသုံးစရိတ်</div><div class="n"><%= u.baht(sum.expenseTotal) %></div></div>
-  <div class="stat" style="border-color: <%= sum.net >= 0 ? 'var(--ok)' : '#B42318' %>; border-width: 2px"><div class="quiet"><%= sum.net >= 0 ? 'အသားတင် အမြတ်' : 'အသားတင် အရှုံး' %></div><div class="n" style="<%= neg(sum.net) %>"><%= u.baht(sum.net) %></div><div class="quiet">margin <%= pct(sum.netMargin) %></div></div>
+  <div class="stat"><div class="quiet">ဝင်ငွေ စုစုပေါင်း</div><div class="n"><%= u.money(sum.revenue) %></div><div class="quiet"><%= sum.orders %> orders</div></div>
+  <div class="stat"><div class="quiet">ပစ္စည်း ကုန်ကျ (COGS)</div><div class="n"><%= u.money(sum.cogs) %></div></div>
+  <div class="stat"><div class="quiet">Gross profit</div><div class="n" style="<%= neg(sum.gross) %>"><%= u.money(sum.gross) %></div><div class="quiet">margin <%= pct(sum.grossMargin) %></div></div>
+  <div class="stat"><div class="quiet">အသုံးစရိတ်</div><div class="n"><%= u.money(sum.expenseTotal) %></div></div>
+  <div class="stat" style="border-color: <%= sum.net >= 0 ? 'var(--ok)' : '#B42318' %>; border-width: 2px"><div class="quiet"><%= sum.net >= 0 ? 'အသားတင် အမြတ်' : 'အသားတင် အရှုံး' %></div><div class="n" style="<%= neg(sum.net) %>"><%= u.money(sum.net) %></div><div class="quiet">margin <%= pct(sum.netMargin) %></div></div>
 </div>
 <% if (sum.missingCost) { %><div class="alert" style="background: var(--warn-bg); color: var(--warn); margin-bottom: 20px">Cost မထည့်ရသေးတဲ့ order ပစ္စည်း <%= sum.missingCost %> ခု ရှိပါတယ် — အမြတ်က တကယ်ထက် များပြနေမယ်။ ပစ္စည်းများ မှာ cost ထည့်ပြီး order တစ်ခုချင်းမှာလည်း ပြင်လို့ရပါတယ်။</div><% } %>
 
@@ -22,19 +22,20 @@
       <div class="table-wrap" style="border: 0"><table>
         <tbody>
           <tr><th colspan="2">ဝင်ငွေ (Revenue)</th></tr>
-          <tr><td>အရောင်း (website + ဆိုင်၊ လျှော့ဈေး နုတ်ပြီး)</td><td class="num" style="text-align: right"><%= u.baht(sum.sales) %></td></tr>
-          <tr><td>ပို့ခ ဝင်ငွေ</td><td class="num" style="text-align: right"><%= u.baht(sum.shipping) %></td></tr>
-          <% sum.income.forEach(function (l) { %><tr><td><%= LC.income[l.category] || l.category %></td><td class="num" style="text-align: right"><%= u.baht(l.amount) %></td></tr><% }) %>
-          <tr><td><strong>ဝင်ငွေ စုစုပေါင်း</strong></td><td class="num" style="text-align: right"><strong><%= u.baht(sum.revenue) %></strong></td></tr>
+          <% if (sum.internalSales) { %><tr><td class="quiet">  ထဲက Internal (SC / Service / ဆိုင်များ)</td><td class="num quiet" style="text-align: right"><%= u.money(sum.internalSales) %></td></tr><% } %>
+          <tr><td>အရောင်း (website + ဆိုင် + Internal၊ လျှော့ဈေး နုတ်ပြီး)</td><td class="num" style="text-align: right"><%= u.money(sum.sales) %></td></tr>
+          <tr><td>ပို့ခ ဝင်ငွေ</td><td class="num" style="text-align: right"><%= u.money(sum.shipping) %></td></tr>
+          <% sum.income.forEach(function (l) { %><tr><td><%= LC.income[l.category] || l.category %></td><td class="num" style="text-align: right"><%= u.money(l.amount) %></td></tr><% }) %>
+          <tr><td><strong>ဝင်ငွေ စုစုပေါင်း</strong></td><td class="num" style="text-align: right"><strong><%= u.money(sum.revenue) %></strong></td></tr>
           <tr><th colspan="2">ပစ္စည်း ကုန်ကျ (Cost of goods)</th></tr>
-          <tr><td>Website order ပစ္စည်း</td><td class="num" style="text-align: right">(<%= u.baht(sum.onlineCogs) %>)</td></tr>
-          <% if (sum.offlineCost) { %><tr><td>ပြင်ပ အရောင်း ပစ္စည်း</td><td class="num" style="text-align: right">(<%= u.baht(sum.offlineCost) %>)</td></tr><% } %>
-          <tr><td><strong>Gross profit</strong> <span class="quiet">· <%= pct(sum.grossMargin) %></span></td><td class="num" style="text-align: right; <%= neg(sum.gross) %>"><strong><%= u.baht(sum.gross) %></strong></td></tr>
+          <tr><td>Website order ပစ္စည်း</td><td class="num" style="text-align: right">(<%= u.money(sum.onlineCogs) %>)</td></tr>
+          <% if (sum.offlineCost) { %><tr><td>ပြင်ပ အရောင်း ပစ္စည်း</td><td class="num" style="text-align: right">(<%= u.money(sum.offlineCost) %>)</td></tr><% } %>
+          <tr><td><strong>Gross profit</strong> <span class="quiet">· <%= pct(sum.grossMargin) %></span></td><td class="num" style="text-align: right; <%= neg(sum.gross) %>"><strong><%= u.money(sum.gross) %></strong></td></tr>
           <tr><th colspan="2">အသုံးစရိတ် (Expenses)</th></tr>
           <% if (!sum.expenses.length) { %><tr><td class="quiet" colspan="2">ဒီကာလမှာ အသုံးစရိတ် မထည့်ရသေးပါ — <a href="/admin/ledger">ငွေစာရင်း</a> မှာ ထည့်ပါ</td></tr><% } %>
-          <% sum.expenses.forEach(function (l) { %><tr><td><%= LC.expense[l.category] || l.category %> <span class="quiet">· <%= l.n %> ကြိမ်</span></td><td class="num" style="text-align: right">(<%= u.baht(l.amount) %>)</td></tr><% }) %>
-          <tr><td><strong>အသုံးစရိတ် စုစုပေါင်း</strong></td><td class="num" style="text-align: right"><strong>(<%= u.baht(sum.expenseTotal) %>)</strong></td></tr>
-          <tr style="background: var(--soft)"><td><strong style="font-size: 16px"><%= sum.net >= 0 ? 'အသားတင် အမြတ် (Net profit)' : 'အသားတင် အရှုံး (Net loss)' %></strong></td><td class="num" style="text-align: right; font-size: 18px; <%= neg(sum.net) %>"><strong><%= u.baht(sum.net) %></strong></td></tr>
+          <% sum.expenses.forEach(function (l) { %><tr><td><%= LC.expense[l.category] || l.category %> <span class="quiet">· <%= l.n %> ကြိမ်</span></td><td class="num" style="text-align: right">(<%= u.money(l.amount) %>)</td></tr><% }) %>
+          <tr><td><strong>အသုံးစရိတ် စုစုပေါင်း</strong></td><td class="num" style="text-align: right"><strong>(<%= u.money(sum.expenseTotal) %>)</strong></td></tr>
+          <tr style="background: var(--soft)"><td><strong style="font-size: 16px"><%= sum.net >= 0 ? 'အသားတင် အမြတ် (Net profit)' : 'အသားတင် အရှုံး (Net loss)' %></strong></td><td class="num" style="text-align: right; font-size: 18px; <%= neg(sum.net) %>"><strong><%= u.money(sum.net) %></strong></td></tr>
         </tbody>
       </table></div>
     </div>
@@ -44,8 +45,8 @@
       <% if (!cats.length) { %><p class="quiet" style="margin: 0">အရောင်း မရှိသေးပါ</p><% } %>
       <% cats.forEach(function (c) { const pr = Number(c.revenue) - Number(c.cost); %>
         <div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--line)">
-          <div class="sum" style="color: var(--ink)"><strong><%= u.CATEGORIES[c.category] || 'အခြား' %></strong><span class="num"><%= u.baht(c.revenue) %></span></div>
-          <div class="sum quiet"><span><%= c.qty %> ခု · cost <%= u.baht(c.cost) %></span><span style="<%= neg(pr) %>">အမြတ် <%= u.baht(pr) %></span></div>
+          <div class="sum" style="color: var(--ink)"><strong><%= u.CATEGORIES[c.category] || 'အခြား' %></strong><span class="num"><%= u.money(c.revenue) %></span></div>
+          <div class="sum quiet"><span><%= c.qty %> ခု · cost <%= u.money(c.cost) %></span><span style="<%= neg(pr) %>">အမြတ် <%= u.money(pr) %></span></div>
         </div>
       <% }) %>
     </div>
@@ -59,9 +60,9 @@
   <svg viewBox="0 0 <%= W %> <%= H %>" role="img" aria-label="လစဉ် ဝင်ငွေနဲ့ အမြတ် chart" style="width: 100%; height: auto">
     <line x1="40" y1="<%= base %>" x2="<%= W - 10 %>" y2="<%= base %>" stroke="#C9C6C0"/>
     <% months.forEach(function (m, i) { const cx = 70 + i * 78; %>
-      <rect x="<%= cx - bw %>" y="<%= y(m.revenue) %>" width="<%= bw %>" height="<%= base - y(m.revenue) %>" rx="3" fill="#16191D"><title><%= m.ym %> ဝင်ငွေ <%= u.baht(m.revenue) %></title></rect>
-      <% if (m.net >= 0) { %><rect x="<%= cx + 2 %>" y="<%= y(m.net) %>" width="<%= bw %>" height="<%= base - y(m.net) %>" rx="3" fill="#FF7B00"><title><%= m.ym %> အမြတ် <%= u.baht(m.net) %></title></rect>
-      <% } else { %><rect x="<%= cx + 2 %>" y="<%= base %>" width="<%= bw %>" height="<%= Math.min(55, (Math.abs(m.net) / maxV) * 170) %>" rx="3" fill="#D92D20"><title><%= m.ym %> အရှုံး <%= u.baht(m.net) %></title></rect><% } %>
+      <rect x="<%= cx - bw %>" y="<%= y(m.revenue) %>" width="<%= bw %>" height="<%= base - y(m.revenue) %>" rx="3" fill="#16191D"><title><%= m.ym %> ဝင်ငွေ <%= u.money(m.revenue) %></title></rect>
+      <% if (m.net >= 0) { %><rect x="<%= cx + 2 %>" y="<%= y(m.net) %>" width="<%= bw %>" height="<%= base - y(m.net) %>" rx="3" fill="#FF7B00"><title><%= m.ym %> အမြတ် <%= u.money(m.net) %></title></rect>
+      <% } else { %><rect x="<%= cx + 2 %>" y="<%= base %>" width="<%= bw %>" height="<%= Math.min(55, (Math.abs(m.net) / maxV) * 170) %>" rx="3" fill="#D92D20"><title><%= m.ym %> အရှုံး <%= u.money(m.net) %></title></rect><% } %>
       <text x="<%= cx %>" y="<%= H - 4 %>" text-anchor="middle" font-size="13" fill="#4A4741"><%= m.ym.slice(2).replace('-', '/') %></text>
     <% }) %>
   </svg>
@@ -69,7 +70,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>လ</th><th style="text-align: right">ဝင်ငွေ</th><th style="text-align: right">ပစ္စည်း ကုန်ကျ</th><th style="text-align: right">အသုံးစရိတ်</th><th style="text-align: right">အမြတ်/အရှုံး</th></tr></thead>
     <tbody><% months.slice().reverse().forEach(function (m) { %>
-      <tr><td><%= m.ym %></td><td class="num" style="text-align: right"><%= u.baht(m.revenue) %></td><td class="num" style="text-align: right"><%= u.baht(m.cost) %></td><td class="num" style="text-align: right"><%= u.baht(m.expense) %></td><td class="num" style="text-align: right; <%= neg(m.net) %>"><%= u.baht(m.net) %></td></tr>
+      <tr><td><%= m.ym %></td><td class="num" style="text-align: right"><%= u.money(m.revenue) %></td><td class="num" style="text-align: right"><%= u.money(m.cost) %></td><td class="num" style="text-align: right"><%= u.money(m.expense) %></td><td class="num" style="text-align: right; <%= neg(m.net) %>"><%= u.money(m.net) %></td></tr>
     <% }) %></tbody>
   </table></div>
 </div>
@@ -81,7 +82,7 @@
     <tbody>
       <% if (!top.length) { %><tr><td colspan="5" class="quiet">အရောင်း မရှိသေးပါ</td></tr><% } %>
       <% top.forEach(function (t) { const pr = Number(t.revenue) - Number(t.cost); %>
-      <tr><td><%= t.name %><% if (t.missing) { %> <span class="st st-checking">cost မပြည့်</span><% } %></td><td class="num" style="text-align: right"><%= t.qty %></td><td class="num" style="text-align: right"><%= u.baht(t.revenue) %></td><td class="num" style="text-align: right"><%= u.baht(t.cost) %></td><td class="num" style="text-align: right; <%= neg(pr) %>"><%= u.baht(pr) %></td></tr>
+      <tr><td><%= t.name %><% if (t.missing) { %> <span class="st st-checking">cost မပြည့်</span><% } %></td><td class="num" style="text-align: right"><%= t.qty %></td><td class="num" style="text-align: right"><%= u.money(t.revenue) %></td><td class="num" style="text-align: right"><%= u.money(t.cost) %></td><td class="num" style="text-align: right; <%= neg(pr) %>"><%= u.money(pr) %></td></tr>
       <% }) %>
     </tbody>
   </table></div>

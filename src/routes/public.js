@@ -2,7 +2,7 @@ const express = require('express');
 const db = require('../db');
 const { checkCsrf, uploadSingle, fileUrl } = require('../lib/security');
 const { partSearch } = require('../lib/search');
-const { CATEGORIES, BRANDS, unitPrice, orderCode, DELIVERY, PAYMENT, VOUCHER_SQL } = require('../lib/util');
+const { WEB_PAYMENT, CATEGORIES, BRANDS, unitPrice, orderCode, DELIVERY, PAYMENT, VOUCHER_SQL } = require('../lib/util');
 const { REVENUE_STATUSES } = require('../lib/report');
 const { notifyNewOrder } = require('../lib/telegram');
 
@@ -15,8 +15,8 @@ function canBuy(p) {
 
 router.get('/', async (req, res, next) => {
   try {
-    const featured = await db.many('SELECT * FROM products WHERE active AND featured ORDER BY sort, id LIMIT 8');
-    const counts = Object.fromEntries((await db.many('SELECT category, count(*)::int AS n FROM products WHERE active GROUP BY category')).map((r) => [r.category, r.n]));
+    const featured = await db.many('SELECT * FROM products WHERE active AND featured AND (stock_qty > 0 OR NOT track_stock OR allow_preorder) ORDER BY sort, id LIMIT 8');
+    const counts = Object.fromEntries((await db.many('SELECT category, count(*)::int AS n FROM products WHERE active AND (stock_qty > 0 OR NOT track_stock OR allow_preorder) GROUP BY category')).map((r) => [r.category, r.n]));
     res.render('home', { title: 'PM Parts — Laptop Parts | PM Computer', featured, counts });
   } catch (e) { next(e); }
 });
@@ -116,7 +116,7 @@ router.post('/checkout', uploadSingle('slip'), checkCsrf, async (req, res, next)
       contact: String(req.body.contact || '').trim().slice(0, 80),
       delivery: DELIVERY[req.body.delivery] ? req.body.delivery : 'pickup',
       address: String(req.body.address || '').trim().slice(0, 500),
-      payment: PAYMENT[req.body.payment] ? req.body.payment : 'promptpay',
+      payment: WEB_PAYMENT.includes(req.body.payment) ? req.body.payment : 'kbzpay',
       note: String(req.body.note || '').trim().slice(0, 500),
     };
     const slip = fileUrl(req.file);

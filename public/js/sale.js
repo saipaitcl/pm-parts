@@ -9,11 +9,29 @@
   template.querySelector('input[name="desc"]').removeAttribute('value');
   template.querySelector('.price').removeAttribute('value'); template.querySelector('.price').value = '';
   template.querySelector('.qty').setAttribute('value', '1'); template.querySelector('.qty').value = 1;
-  function fmt(n) { return '฿' + n.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US') + ' Ks'; }
+  var buyer = document.getElementById('buyer_shop');
+  function internal() { return buyer && buyer.value !== ''; }
+  function applyBuyer() {
+    var on = internal();
+    document.getElementById('internal-note').hidden = !on;
+    form.querySelectorAll('[data-retail]').forEach(function (el) { el.hidden = on; });
+    var d = document.getElementById('discount'); if (d) { d.closest('.field').hidden = on; if (on) d.value = 0; }
+    body.querySelectorAll('tr.sale-line').forEach(function (row) {
+      var pick = row.querySelector('.pick'), price = row.querySelector('.price');
+      var opt = pick.options[pick.selectedIndex];
+      if (on) { price.readOnly = true; price.value = opt && opt.dataset.internal ? opt.dataset.internal : ''; price.placeholder = owner ? '' : 'auto'; }
+      else if (opt && opt.dataset.price) { price.value = opt.dataset.price; price.readOnly = !owner; price.placeholder = ''; }
+      else { price.readOnly = false; price.placeholder = ''; }
+    });
+    update();
+  }
+  if (buyer) buyer.addEventListener('change', applyBuyer);
   function setup(row) {
     var pick = row.querySelector('.pick'), price = row.querySelector('.price');
     pick.addEventListener('change', function () {
       var opt = pick.options[pick.selectedIndex];
+      if (internal()) { applyBuyer(); return; }
       var p = opt ? opt.dataset.price : '';
       if (p !== undefined && p !== '') { price.value = p; price.readOnly = !owner; }
       else { price.readOnly = false; if (!pick.value) price.value = price.value; }

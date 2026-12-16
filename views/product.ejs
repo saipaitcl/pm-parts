@@ -19,14 +19,8 @@
           <% if (p.compatible) { %><tr><th>Compatible</th><td><%- p.compatible.split('\n').map(s => s.trim()).filter(Boolean).map(s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])).join('<br>') %></td></tr><% } %>
         </table>
         <% if (p.description) { %><p class="muted" style="margin: 0; font-size: 16px"><%= p.description %></p><% } %>
-        <% const ky = u.kyatPrice(p, settings.mmk_rate); %>
-        <div class="price" id="price" data-base="<%= p.base_price === null ? '' : p.base_price %>"><%= p.base_price !== null ? u.baht(p.base_price) : (ky ? u.kyat(ky) : 'Ask for price') %></div>
-        <% if (p.base_price !== null && ky) { %><div class="quiet" style="font-size: 16px"><%= u.kyat(ky) %></div><% } %>
-        <% const shops = (p.stock_by_shop || []).filter(x => x.qty > 0); if (shops.length) { %>
-          <div class="shop-stock"><span class="quiet">ဆိုင်အလိုက် Stock</span>
-            <% shops.forEach(function (x) { %><span class="chip"><%= u.SHOPS[x.shop] || x.shop %> · <%= x.qty %></span><% }) %>
-          </div>
-        <% } %>
+        <div class="price" id="price" data-base="<%= p.base_price === null ? '' : p.base_price %>"><%= p.base_price === null ? 'Ask for price' : u.money(p.base_price) %></div>
+        <% if (p.base_price !== null && u.thb(p.base_price, settings.mmk_rate)) { %><div class="quiet">≈ <%= u.thb(p.base_price, settings.mmk_rate) %> (PromptPay)</div><% } %>
       </div>
       <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
 
@@ -37,7 +31,7 @@
         <% (p.options || []).forEach(function (g, gi) { %>
           <fieldset><legend><%= g.name %></legend><div class="choices">
             <% g.choices.forEach(function (c, ci) { %>
-              <label class="choice"><input type="radio" name="opt_<%= gi %>" value="<%= ci %>" data-add="<%= Number(c.add || 0) %>" <%= ci === 0 ? 'checked' : '' %>><span><%= c.label %><% if (Number(c.add)) { %> <small>+<%= u.baht(c.add) %></small><% } %></span></label>
+              <label class="choice"><input type="radio" name="opt_<%= gi %>" value="<%= ci %>" data-add="<%= Number(c.add || 0) %>" <%= ci === 0 ? 'checked' : '' %>><span><%= c.label %><% if (Number(c.add)) { %> <small>+<%= u.money(c.add) %></small><% } %></span></label>
             <% }) %>
           </div></fieldset>
         <% }) %>
@@ -55,12 +49,12 @@
             <input type="number" name="qty" id="qty" value="1" min="1" max="50" aria-label="အရေအတွက်">
             <button type="button" data-step="1" aria-label="တိုး">+</button>
           </div>
-          <button class="btn btn-orange" type="submit" style="flex: 1 1 220px; min-height: 52px">Add to Cart · <span id="total"><%= u.baht(p.base_price) %></span></button>
+          <button class="btn btn-orange" type="submit" style="flex: 1 1 220px; min-height: 52px">Add to Cart · <span id="total"><%= u.money(p.base_price) %></span></button>
         </div>
       </form>
       <% } else { %>
         <div class="box">
-          <h2><%= p.base_price === null && u.kyatPrice(p, settings.mmk_rate) ? 'Order by chat / phone' : 'Ask for price' %></h2>
+          <h2>Ask for price</h2>
           <p class="muted" style="margin: 0">Laptop Model နဲ့ ဒီ Part ရဲ့ နာမည်ကို ပို့ပြီး ဈေးနဲ့ Stock မေးနိုင်ပါတယ်။</p>
           <% if (settings.shop_phone) { %><a class="btn" href="tel:<%= settings.shop_phone.replace(/\s/g,'') %>">Call · <%= settings.shop_phone %></a><% } %>
           <% (settings.contact_links || '').split('\n').map(s => s.trim()).filter(s => /^https?:\/\//.test(s)).forEach(function (l) { %>

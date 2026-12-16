@@ -1,0 +1,46 @@
+<%- include('../partials/admin_top') %>
+<p><a href="/admin/purchases">← ဝယ်ယူမှု</a></p>
+<h1 style="font-size: 28px; margin: 8px 0 6px">ဝယ်ယူမှု အသစ်</h1>
+<p class="quiet" style="margin: 0 0 20px">Part တစ်ခုချင်း အရေအတွက်နဲ့ ဝယ်ဈေး (ကျပ်) ထည့်ပါ — Stock တိုးပြီး ပျမ်းမျှ ဝယ်ဈေး အလိုလို ပြင်ပါမယ်။ စာရင်းမှာ မရှိတဲ့ Part ဆိုရင် <a href="/admin/products/new" target="_blank" rel="noopener">Part အသစ်</a> အရင်ဖွင့်ပါ။</p>
+<% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
+<form method="post" action="/admin/purchases" id="purchase" style="display: flex; flex-direction: column; gap: 20px">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <section class="box">
+    <div class="form-grid">
+      <div class="field"><label for="supplier_id">Supplier</label><select id="supplier_id" name="supplier_id">
+        <option value="">— ရွေးပါ —</option>
+        <% suppliers.forEach(function (s) { %><option value="<%= s.id %>"><%= s.name %><%= s.internal ? ' (Internal)' : '' %></option><% }) %></select></div>
+      <div class="field"><label for="new_supplier">ဒါမှမဟုတ် Supplier အသစ်</label><input class="input" id="new_supplier" name="new_supplier" maxlength="100" placeholder="နာမည်"></div>
+      <div class="field"><label for="new_supplier_phone">Supplier ဖုန်း</label><input class="input" id="new_supplier_phone" name="new_supplier_phone" maxlength="40"></div>
+      <div class="field"><label for="purchase_date">ရက်စွဲ</label><input class="input" id="purchase_date" type="date" name="purchase_date" value="<%= today %>" required></div>
+    </div>
+  </section>
+  <section class="box">
+    <h2>Parts</h2>
+    <div class="table-wrap"><table id="plines">
+      <thead><tr><th style="min-width: 280px">Part</th><th>အရေ</th><th>ဝယ်ဈေး / ခု (ကျပ်)</th><th style="text-align: right">သင့်ငွေ</th><th></th></tr></thead>
+      <tbody><tr class="pline">
+        <td><select name="product_id" class="pick" style="width: 100%"><option value="">— Part ရွေး —</option>
+          <% Object.entries(u.CATEGORIES).forEach(function ([ck, cv]) { %><optgroup label="<%= cv %>">
+            <% products.filter(p => p.category === ck).forEach(function (p) { %><option value="<%= p.id %>" data-cost="<%= p.cost_price === null ? '' : Number(p.cost_price) %>"><%= p.name %> · stock <%= p.stock_qty %><%= p.cost_price === null ? '' : ' · ပျမ်းမျှ ' + u.money(p.cost_price) %></option><% }) %>
+          </optgroup><% }) %></select></td>
+        <td><input class="input qty" name="qty" type="number" min="1" value="1" style="width: 90px" aria-label="အရေအတွက်"></td>
+        <td><input class="input cost" name="unit_cost" type="number" min="0" step="1" style="width: 150px" aria-label="ဝယ်ဈေး"></td>
+        <td class="num line-total" style="text-align: right">0 Ks</td>
+        <td><button type="button" class="btn btn-sm btn-ghost remove" aria-label="ဖယ်ရန်">✕</button></td>
+      </tr></tbody>
+    </table></div>
+    <div><button type="button" class="btn btn-sm btn-ghost" id="add-pline">+ တစ်ကြောင်း ထပ်ထည့်</button></div>
+  </section>
+  <section class="box">
+    <div class="form-grid">
+      <div class="field"><label for="paid">ယခု ပေးငွေ (ကျပ်) — အကြွေးဆိုရင် 0</label><input class="input" id="paid" name="paid" type="number" min="0" step="1" value="0"></div>
+      <div class="field"><label for="method">ပေးချေပုံ</label><select id="method" name="method"><% Object.entries(PAY_METHODS).forEach(function ([k, v]) { %><option value="<%= k %>"><%= v %></option><% }) %></select></div>
+      <div class="field" style="grid-column: 1 / -1"><label for="note">မှတ်ချက်</label><input class="input" id="note" name="note" maxlength="300"></div>
+    </div>
+    <div class="sum total"><span>စုစုပေါင်း</span><span class="price" id="ptotal">0 Ks</span></div>
+    <div><button class="btn btn-orange" type="submit">သိမ်းပြီး Stock တိုးမယ်</button></div>
+  </section>
+</form>
+<script src="/static/js/purchase.js"></script>
+<%- include('../partials/admin_bottom') %>

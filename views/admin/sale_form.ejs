@@ -3,25 +3,32 @@
 <h1 style="font-size: 28px; margin: 8px 0 6px">ဘောင်ချာ အသစ် · New Sale</h1>
 <p class="quiet" style="margin: 0 0 20px">ဆိုင်မှာ ရောင်းတာ၊ B2B order တွေကို ဒီမှာ ထည့်ပါ — stock နုတ်ပြီး Profit &amp; Loss ထဲ အလိုလို ပါမယ်<%= user.role !== 'owner' ? ' · ဈေးသတ်မှတ်ပြီးသား ပစ္စည်းကို စာရင်းဈေးနဲ့သာ ရောင်းလို့ရ' : '' %></p>
 <% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
-<form method="post" action="/admin/sales" id="sale" data-owner="<%= user.role === 'owner' ? '1' : '0' %>" style="display: flex; flex-direction: column; gap: 20px">
+<form method="post" action="/admin/sales" id="sale" data-owner="<%= user.role === 'owner' ? '1' : '0' %>" data-margin="<%= settings.internal_margin %>" style="display: flex; flex-direction: column; gap: 20px">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <section class="box">
+    <div class="field"><label for="buyer_shop">ဘယ်သူ့ကို ရောင်းတာလဲ</label><select id="buyer_shop" name="buyer_shop">
+      <option value="">ဖောက်သည် (ပြင်ပ)</option>
+      <optgroup label="Internal — PM ဆိုင်/ဌာန (ဝယ်ဈေး + <%= settings.internal_margin || '?' %>%)"><% Object.entries(u.INTERNAL_BUYERS).forEach(function ([k, v]) { %><option value="<%= k %>"><%= v %></option><% }) %></optgroup>
+    </select>
+    <p class="quiet" id="internal-note" style="margin: 0" hidden>Internal ဆိုရင် ဈေးကို ဝယ်ဈေး + အမြတ် % နဲ့ အလိုလို တွက်ပြီး ငွေပေးချေမှုက "ဆိုင်ချင်း စာရင်း" ဖြစ်ပါမယ်</p></div>
+  </section>
   <section class="box">
     <h2>ပစ္စည်းများ</h2>
     <div class="table-wrap"><table id="lines">
-      <thead><tr><th style="min-width: 220px">ပစ္စည်း</th><th style="min-width: 180px">အသေးစိတ် / စိတ်ကြိုက် ပစ္စည်းနာမည်</th><th>အရေ</th><th>နှုန်း (฿)</th><th style="text-align: right">သင့်ငွေ</th><th></th></tr></thead>
+      <thead><tr><th style="min-width: 220px">ပစ္စည်း</th><th style="min-width: 180px">အသေးစိတ် / စိတ်ကြိုက် ပစ္စည်းနာမည်</th><th>အရေ</th><th>နှုန်း (ကျပ်)</th><th style="text-align: right">သင့်ငွေ</th><th></th></tr></thead>
       <tbody>
         <% ((typeof prefill !== 'undefined' && prefill.length) ? prefill : [{}]).forEach(function (l) { %>
         <tr class="sale-line">
           <td><label class="sr-only">ပစ္စည်း</label><select name="product_id" class="pick" style="width: 100%; min-width: 240px">
             <option value="">— စိတ်ကြိုက် ပစ္စည်း (နာမည် ရိုက်) —</option>
             <% Object.entries(u.CATEGORIES).forEach(function ([ck, cv]) { %><optgroup label="<%= cv %>">
-              <% products.filter(p => p.category === ck).forEach(function (p) { %><option value="<%= p.id %>" data-price="<%= p.base_price === null ? '' : Number(p.base_price) %>" data-stock="<%= p.track_stock ? p.stock_qty : '' %>"><%= p.name %><%= p.base_price === null ? '' : ' · ' + u.baht(p.base_price) %><%= p.track_stock ? ' · stock ' + p.stock_qty : '' %></option><% }) %>
+              <% products.filter(p => p.category === ck).forEach(function (p) { %><option value="<%= p.id %>" data-price="<%= p.base_price === null ? '' : Number(p.base_price) %>" data-internal="<%= user.role === 'owner' && p.cost_price !== null && settings.internal_margin !== '' ? Math.ceil(Math.round(Number(p.cost_price) * (100 + Number(settings.internal_margin))) / 100) : '' %>" data-stock="<%= p.track_stock ? p.stock_qty : '' %>"><%= p.name %><%= p.base_price === null ? '' : ' · ' + u.money(p.base_price) %><%= p.track_stock ? ' · stock ' + p.stock_qty : '' %></option><% }) %>
             </optgroup><% }) %>
           </select></td>
           <td><label class="sr-only">အသေးစိတ်</label><input class="input" name="desc" style="width: 100%; min-width: 180px" maxlength="120" placeholder="ဥပမာ · အမည်း · ABC logo" value="<%= l.desc || '' %>"></td>
           <td><label class="sr-only">အရေအတွက်</label><input class="input qty" name="qty" type="number" min="0" max="1000" value="<%= l.qty || 1 %>" style="width: 80px"></td>
           <td><label class="sr-only">နှုန်း</label><input class="input price" name="price" type="number" min="0" step="0.01" value="<%= l.price === undefined ? '' : l.price %>" style="width: 120px"></td>
-          <td class="num line-total" style="text-align: right">฿0</td>
+          <td class="num line-total" style="text-align: right">0 Ks</td>
           <td><button type="button" class="btn btn-sm btn-ghost remove" aria-label="ဖယ်ရန်">✕</button></td>
         </tr>
         <% }) %>
@@ -32,17 +39,17 @@
   </section>
   <section class="box">
     <div class="form-grid">
-      <div class="field"><label for="customer_name">ဝယ်သူ</label><input class="input" id="customer_name" name="customer_name" placeholder="Walk-in" maxlength="80"></div>
+      <div class="field" data-retail><label for="customer_name">ဝယ်သူ</label><input class="input" id="customer_name" name="customer_name" placeholder="Walk-in" maxlength="80"></div>
       <div class="field"><label for="contact">ဖုန်း (မထည့်လည်းရ)</label><input class="input" id="contact" name="contact" maxlength="80"></div>
-      <div class="field"><label for="payment">ငွေပေးချေမှု</label><select id="payment" name="payment"><% Object.entries(u.PAYMENT).forEach(function ([k, v]) { %><option value="<%= k %>" <%= k === 'cash' ? 'selected' : '' %>><%= v %></option><% }) %></select></div>
+      <div class="field" data-retail><label for="payment">ငွေပေးချေမှု</label><select id="payment" name="payment"><% Object.entries(u.PAYMENT).filter(([k]) => k !== 'internal').forEach(function ([k, v]) { %><option value="<%= k %>" <%= k === 'cash' ? 'selected' : '' %>><%= v %></option><% }) %></select></div>
       <% if (user.role === 'owner') { %>
-      <div class="field"><label for="discount">လျှော့ဈေး (฿)</label><input class="input" id="discount" name="discount" type="number" min="0" step="0.01" value="0"></div>
+      <div class="field"><label for="discount">လျှော့ဈေး (ကျပ်)</label><input class="input" id="discount" name="discount" type="number" min="0" step="0.01" value="0"></div>
       <% } else { %>
       <div class="field"><span style="font-weight: 700; font-size: 14px">လျှော့ဈေး</span><p class="quiet" style="margin: 0">Owner သာ လျှော့ပေးလို့ရပါတယ် — လိုရင် owner ကို ပြောပါ</p></div>
       <% } %>
     </div>
     <div class="field"><label for="note">မှတ်ချက်</label><input class="input" id="note" name="note" maxlength="500"></div>
-    <div class="sum total"><span>စုစုပေါင်း</span><span class="price" id="grand">฿0</span></div>
+    <div class="sum total"><span>စုစုပေါင်း</span><span class="price" id="grand">0 Ks</span></div>
     <div><button class="btn btn-orange" type="submit">သိမ်းပြီး ဘောင်ချာ ထုတ်မယ်</button></div>
   </section>
 </form>

@@ -13,14 +13,14 @@
             <% if (i.custom_text) { %><div>စာ · “<%= i.custom_text %>”</div><% } %>
             <% if (i.photo) { %><div><a href="<%= i.photo %>" target="_blank" rel="noopener"><img src="<%= i.photo %>" alt="ဖောက်သည် ဓာတ်ပုံ" style="width: 120px; border-radius: 8px; margin-top: 6px"></a></div><% } %>
           </div>
-          <div class="num"><%= u.baht(i.unit_price * i.qty) %></div>
+          <div class="num"><%= u.money(i.unit_price * i.qty) %></div>
         </div>
       <% }) %>
-      <div class="sum"><span>ပစ္စည်းဖိုး</span><span class="num"><%= u.baht(o.subtotal) %></span></div>
-      <div class="sum"><span>ပို့ခ</span><span class="num"><%= u.baht(o.shipping) %></span></div>
-      <% if (Number(o.discount) > 0) { %><div class="sum"><span>လျှော့ဈေး</span><span class="num">− <%= u.baht(o.discount) %></span></div><% } %>
-      <div class="sum total"><span>စုစုပေါင်း</span><span class="price"><%= u.baht(o.total) %></span></div>
-      <% if (o.mmk_rate && (o.payment === 'kbzpay' || o.payment === 'wave')) { %><div class="quiet">ကျပ် · <%= u.kyat(o.total * o.mmk_rate) %> (order တင်ချိန် နှုန်း <%= Number(o.mmk_rate) %>)</div><% } %>
+      <div class="sum"><span>ပစ္စည်းဖိုး</span><span class="num"><%= u.money(o.subtotal) %></span></div>
+      <div class="sum"><span>ပို့ခ</span><span class="num"><%= u.money(o.shipping) %></span></div>
+      <% if (Number(o.discount) > 0) { %><div class="sum"><span>လျှော့ဈေး</span><span class="num">− <%= u.money(o.discount) %></span></div><% } %>
+      <div class="sum total"><span>စုစုပေါင်း</span><span class="price"><%= u.money(o.total) %></span></div>
+      <% if (o.mmk_rate && o.payment === 'promptpay') { %><div class="quiet">ဘတ် · <%= u.thb(o.total, o.mmk_rate) %> (order တင်ချိန် နှုန်း <%= Number(o.mmk_rate) %>)</div><% } %>
     </div>
     <% if (user.role === 'owner') { %>
     <form class="box" method="post" action="/admin/orders/<%= o.id %>/costs">
@@ -28,12 +28,12 @@
       <input type="hidden" name="_csrf" value="<%= csrf %>">
       <% let tc = 0, missing = false; items.forEach(function (i) { if (i.unit_cost === null) missing = true; tc += Number(i.unit_cost || 0) * i.qty; %>
         <div class="row" style="align-items: center; justify-content: space-between">
-          <label for="cost_<%= i.id %>" style="flex: 1 1 220px"><%= i.product_name %> × <%= i.qty %> <span class="quiet">· ရောင်းဈေး <%= u.baht(i.unit_price) %></span></label>
+          <label for="cost_<%= i.id %>" style="flex: 1 1 220px"><%= i.product_name %> × <%= i.qty %> <span class="quiet">· ရောင်းဈေး <%= u.money(i.unit_price) %></span></label>
           <span class="inline-form">฿ <input class="input" id="cost_<%= i.id %>" type="number" min="0" step="0.01" name="cost_<%= i.id %>" value="<%= i.unit_cost === null ? '' : Number(i.unit_cost) %>" placeholder="cost" style="width: 110px"> / ခု</span>
         </div>
       <% }) %>
-      <div class="sum"><span>ပစ္စည်း ကုန်ကျ</span><span class="num"><%= u.baht(tc) %></span></div>
-      <div class="sum total"><span>Order အမြတ် (ပို့ခ ပါ)</span><span class="price" style="color: <%= Number(o.total) - tc >= 0 ? 'var(--ok)' : '#B42318' %>"><%= u.baht(Number(o.total) - tc) %></span></div>
+      <div class="sum"><span>ပစ္စည်း ကုန်ကျ</span><span class="num"><%= u.money(tc) %></span></div>
+      <div class="sum total"><span>Order အမြတ် (ပို့ခ ပါ)</span><span class="price" style="color: <%= Number(o.total) - tc >= 0 ? 'var(--ok)' : '#B42318' %>"><%= u.money(Number(o.total) - tc) %></span></div>
       <% if (missing) { %><div class="alert" style="background: var(--warn-bg); color: var(--warn)">Cost မထည့်ရသေးတဲ့ ပစ္စည်း ရှိပါတယ် — အမြတ်က တကယ်ထက် များပြနေမယ်</div><% } %>
       <div><button class="btn btn-sm" type="submit">Cost သိမ်းမယ်</button></div>
     </form>

@@ -5,7 +5,7 @@
   var totalEl = document.getElementById('total');
   var qty = document.getElementById('qty');
   var base = Number(priceEl.dataset.base || 0);
-  function fmt(n) { return '฿' + n.toLocaleString('en-US'); }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US') + ' Ks'; }
   function update() {
     var unit = base;
     form.querySelectorAll('input[type=radio]:checked').forEach(function (r) { unit += Number(r.dataset.add || 0); });

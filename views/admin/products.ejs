@@ -10,13 +10,13 @@
   <tbody>
   <% products.forEach(function (p) { %>
     <tr>
-      <td><strong><%= p.name %></strong><% if (p.bo_item_id) { %> <span class="chip" title="Back Office item #<%= p.bo_item_id %>">BO</span><% } %><br><span class="quiet"><%= [p.brand, p.part_no && 'P/N ' + p.part_no, u.CONDITIONS[p.condition]].filter(Boolean).join(' · ') %></span></td>
+      <td><strong><%= p.name %></strong><br><span class="quiet"><%= [p.brand, p.part_no && 'P/N ' + p.part_no, u.CONDITIONS[p.condition]].filter(Boolean).join(' · ') %></span></td>
       <td><%= u.CATEGORIES[p.category] %><br><span class="quiet"><%= p.kind === 'quote' ? 'ဈေးမေး' : 'Online ဝယ်ရ' %></span></td>
-      <td class="num"><%= p.base_price === null ? '—' : u.baht(p.base_price) %></td>
-      <% if (user.role === 'owner') { %><td class="num"><%= p.cost_price === null ? '—' : u.baht(p.cost_price) %></td><% } %>
-      <td><% if (p.bo_item_id) { %><%= p.stock_qty %> <span class="quiet">(BO)</span><% } else if (p.track_stock) { %>
-        <form class="inline-form" method="post" action="/admin/products/<%= p.id %>/stock"><input type="hidden" name="_csrf" value="<%= csrf %>"><label class="sr-only" for="s<%= p.id %>">Stock</label><input class="input" id="s<%= p.id %>" type="number" min="0" name="stock_qty" value="<%= p.stock_qty %>"><button class="btn btn-sm btn-ghost">သိမ်း</button></form>
-      <% } else { %><span class="quiet">—</span><% } %></td>
+      <td class="num"><%= p.base_price === null ? '—' : u.money(p.base_price) %></td>
+      <% if (user.role === 'owner') { %><td class="num"><%= p.cost_price === null ? '—' : u.money(p.cost_price) %></td><% } %>
+      <td><% if (p.track_stock && user.role === 'owner') { %>
+        <form class="inline-form" method="post" action="/admin/products/<%= p.id %>/stock"><input type="hidden" name="_csrf" value="<%= csrf %>"><label class="sr-only" for="s<%= p.id %>">Stock</label><input class="input" id="s<%= p.id %>" type="number" min="0" name="stock_qty" value="<%= p.stock_qty %>"><input type="hidden" name="reason" value="Stock စစ်"><button class="btn btn-sm btn-ghost" title="Stock စစ်ပြီး ပြင် — မှတ်တမ်း ထားမယ်">ပြင်</button></form>
+      <% } else { %><%= p.track_stock ? p.stock_qty : '—' %><% } %></td>
       <td><%= p.active ? 'ပြထား' : 'ဖျောက်ထား' %><%= p.featured ? ' · Home' : '' %></td>
       <% if (user.role === 'owner') { %><td><a class="btn btn-sm btn-ghost" href="/admin/products/<%= p.id %>">ပြင်</a></td><% } %>
     </tr>

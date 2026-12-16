@@ -1,4 +1,4 @@
-const { baht, DELIVERY, PAYMENT } = require('./util');
+const { money, DELIVERY, PAYMENT } = require('./util');
 
 // Sends a new-order note to the staff group, if a token and chat id are set in Settings.
 async function notifyNewOrder(settings, order, items, baseUrl) {
@@ -10,7 +10,7 @@ async function notifyNewOrder(settings, order, items, baseUrl) {
     `${order.customer_name} · ${order.contact}`,
     `${DELIVERY[order.delivery]} · ${PAYMENT[order.payment]}`,
     ...items.map((i) => `• ${i.product_name} ×${i.qty}${i.preorder ? ' (pre-order)' : ''}`),
-    `စုစုပေါင်း ${baht(order.total)}`,
+    `စုစုပေါင်း ${money(order.total)}`,
   ];
   if (baseUrl) lines.push(`${baseUrl}/admin/orders/${order.id}`);
   try {

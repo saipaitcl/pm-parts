@@ -9,9 +9,9 @@
     <div class="num" style="font-size: 22px; color: var(--orange-text)"><%= o.code %></div>
     <span class="status-pill"><%= u.STATUSES[o.status] || o.status %></span>
     <div style="width: 100%; text-align: left">
-      <% items.forEach(function (i) { %><div class="sum" style="padding: 6px 0"><span><%= i.product_name %> × <%= i.qty %><% if (i.preorder) { %> <small style="color: var(--warn)">(pre-order)</small><% } %></span><span class="num"><%= u.baht(i.unit_price * i.qty) %></span></div><% }) %>
-      <div class="sum"><span>Shipping</span><span class="num"><%= u.baht(o.shipping) %></span></div>
-      <div class="sum total"><span>Total</span><span class="price"><%= u.baht(o.total) %></span></div>
+      <% items.forEach(function (i) { %><div class="sum" style="padding: 6px 0"><span><%= i.product_name %> × <%= i.qty %><% if (i.preorder) { %> <small style="color: var(--warn)">(pre-order)</small><% } %></span><span class="num"><%= u.money(i.unit_price * i.qty) %></span></div><% }) %>
+      <div class="sum"><span>Shipping</span><span class="num"><%= u.money(o.shipping) %></span></div>
+      <div class="sum total"><span>Total</span><span class="price"><%= u.money(o.total) %></span></div>
     </div>
     <p class="quiet" style="margin: 0"><%= u.DELIVERY[o.delivery] %> · <%= u.PAYMENT[o.payment] %></p>
     <% if (['confirmed','printing','ready','shipped','completed'].includes(o.status)) { %><a class="btn btn-orange" href="/order/<%= o.code %>/receipt" target="_blank" rel="noopener">Receipt / ဘောင်ချာ</a><% } %>

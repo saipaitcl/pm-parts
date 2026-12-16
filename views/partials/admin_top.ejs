@@ -5,11 +5,12 @@
   <a href="/admin" class="<%= path === '/' ? 'on' : '' %>">Dashboard</a>
   <a href="/admin/orders" class="<%= path.startsWith('/orders') ? 'on' : '' %>">Orders</a>
   <a href="/admin/sales/new" class="<%= path.startsWith('/sales') ? 'on' : '' %>">+ ဘောင်ချာ</a>
-  <a href="/admin/products" class="<%= path.startsWith('/products') ? 'on' : '' %>">ပစ္စည်းများ</a>
+  <a href="/admin/cashbook" class="<%= path.startsWith('/cashbook') ? 'on' : '' %>">Cash Book</a>
+  <a href="/admin/products" class="<%= path.startsWith('/products') ? 'on' : '' %>">Parts</a>
   <% if (user.role === 'owner') { %>
+    <a href="/admin/purchases" class="<%= path.startsWith('/purchases') ? 'on' : '' %>">ဝယ်ယူမှု</a>
     <a href="/admin/reports" class="<%= path.startsWith('/reports') ? 'on' : '' %>">Profit &amp; Loss</a>
     <a href="/admin/ledger" class="<%= path === '/ledger' ? 'on' : '' %>">ငွေစာရင်း</a>
-    <a href="/admin/sync" class="<%= path === '/sync' ? 'on' : '' %>">Back Office</a>
     <a href="/admin/settings" class="<%= path === '/settings' ? 'on' : '' %>">Settings</a>
     <a href="/admin/users" class="<%= path === '/users' ? 'on' : '' %>">ဝန်ထမ်း</a>
   <% } %>

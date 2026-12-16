@@ -45,6 +45,9 @@ app.use(express.urlencoded({ extended: false, limit: '200kb' }));
 app.use('/static', express.static(path.join(__dirname, '..', 'public'), { maxAge: PROD ? '7d' : 0 }));
 app.use('/uploads', express.static(PUBLIC_DIR, { maxAge: PROD ? '30d' : 0, index: false }));
 
+// Read-only summary for the Back Office (key, no session)
+app.use('/api', require('./routes/api'));
+
 // Back Office photos (mounted read-only). Only a file that an active synced product uses is served.
 const BO_DIRS = { uploads: process.env.BO_UPLOADS || '/bo/uploads', items: process.env.BO_ITEMS || '/bo/items' };
 app.get('/bo-img/:dir(uploads|items)/:file', async (req, res, next) => {
@@ -82,6 +85,8 @@ app.use(async (req, res, next) => {
   }
 });
 
+app.use('/admin/purchases', require('./routes/purchases'));
+app.use('/admin/cashbook', require('./routes/cashbook'));
 app.use('/admin', require('./routes/admin'));
 app.use('/', require('./routes/public'));
 
@@ -92,7 +97,7 @@ app.use((err, req, res, next) => {
 });
 
 migrate()
-  .then(() => { app.listen(PORT, () => console.log(`PM Parts shop on :${PORT}`)); bosync.start(); })
+  .then(() => { app.listen(PORT, () => console.log(`PM Parts shop on :${PORT}`)); if (process.env.BO_SYNC === '1') bosync.start(); })
   .catch((e) => {
     console.error('Startup failed:', e.message);
     process.exit(1);

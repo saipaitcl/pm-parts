@@ -7,10 +7,9 @@
   <h3><%= p.name %></h3>
   <% if (p.part_no) { %><div class="quiet" style="font-size: 13px">P/N <%= p.part_no %></div><% } %>
   <% if (p.short_note) { %><div class="quiet"><%= p.short_note %></div><% } %>
-  <% const ky = u.kyatPrice(p, settings.mmk_rate); %>
-  <div class="price" style="font-size: 18px; <%= p.base_price === null && !ky ? 'color: var(--muted)' : '' %>">
-    <%= p.base_price !== null ? u.baht(p.base_price) : (ky ? u.kyat(ky) : 'Ask for price') %>
-    <% if (p.base_price !== null && ky) { %><div class="quiet" style="font-size: 13px; font-weight: 400"><%= u.kyat(ky) %></div><% } %>
+  <div class="price" style="font-size: 18px; <%= p.base_price === null ? 'color: var(--muted)' : '' %>">
+    <%= p.base_price === null ? 'Ask for price' : u.money(p.base_price) %>
+    <% if (p.base_price !== null && u.thb(p.base_price, settings.mmk_rate)) { %><div class="quiet" style="font-size: 13px; font-weight: 400">≈ <%= u.thb(p.base_price, settings.mmk_rate) %></div><% } %>
   </div>
-  <a class="btn btn-sm" href="/p/<%= p.slug %>"><%= p.base_price === null && !ky ? 'Ask price' : 'View' %></a>
+  <a class="btn btn-sm" href="/p/<%= p.slug %>"><%= p.base_price === null ? 'Ask price' : 'View' %></a>
 </div>

@@ -36,11 +36,22 @@ const STATUSES = {
 };
 
 const DELIVERY = { pickup: 'ဆိုင်မှာ လာယူ', th: 'ထိုင်းဘက် ပို့', mm: 'မြန်မာဘက် ပို့' };
-const PAYMENT = { promptpay: 'PromptPay', kbzpay: 'KBZPay', wave: 'Wave Pay', cash: 'ဆိုင်မှာ ငွေသား' };
+const PAYMENT = { cash: 'ငွေသား', kbzpay: 'KBZPay', wave: 'Wave Pay', bank: 'Bank လွှဲ', promptpay: 'PromptPay (฿)', internal: 'Internal (ဆိုင်ချင်း စာရင်း)' };
+const WEB_PAYMENT = ['kbzpay', 'wave', 'promptpay', 'cash'];
 
-function baht(n) {
+// Other PM units that buy parts from PM Parts (internal sales at cost + margin)
+const INTERNAL_BUYERS = { SC: 'KT WH (SC)', SERVICE: 'Service (ပြင်ဆင်)', KT: 'PM KT', PL: 'PM Parlyan', SS: 'PM San Sai', TGI: 'PM TGI', YGN36: 'PM 36', SKT: 'PM Seit Kan Tar' };
+
+// The shop keeps its books in Kyat.
+function money(n) {
   if (n === null || n === undefined || n === '') return '';
-  return '฿' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return Math.round(Number(n)).toLocaleString('en-US') + ' Ks';
+}
+
+// Baht equivalent for customers paying by PromptPay (rate = Kyat per ฿1, from Settings)
+function thb(n, rate) {
+  if (!(Number(rate) > 0) || n === null || n === undefined) return '';
+  return '฿' + Math.ceil(Number(n) / Number(rate)).toLocaleString('en-US');
 }
 
 function kyat(n) {
@@ -82,11 +93,4 @@ function partImage(p) {
   return p.image || p.bo_image || `/static/img/cat/${CATEGORIES[p.category] ? p.category : 'other'}.svg`;
 }
 
-// Kyat price to show: Back Office kyat price, else baht x rate.
-function kyatPrice(p, rate) {
-  if (p.price_mmk !== null && p.price_mmk !== undefined && Number(p.price_mmk) > 0) return Number(p.price_mmk);
-  if (p.base_price !== null && p.base_price !== undefined && Number(rate) > 0) return Number(p.base_price) * Number(rate);
-  return null;
-}
-
-module.exports = { SHOPS, partImage, kyatPrice, VOUCHER_SQL, CATEGORIES, CONDITIONS, BRANDS, STATUSES, DELIVERY, PAYMENT, baht, kyat, orderCode, slugify, unitPrice };
+module.exports = { SHOPS, INTERNAL_BUYERS, WEB_PAYMENT, partImage, money, thb, baht: money, VOUCHER_SQL, CATEGORIES, CONDITIONS, BRANDS, STATUSES, DELIVERY, PAYMENT, kyat, orderCode, slugify, unitPrice };

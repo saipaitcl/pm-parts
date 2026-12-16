@@ -41,16 +41,16 @@
     <tbody>
       <% items.forEach(function (i, n) { %>
       <tr><td><%= n + 1 %></td><td><%= i.product_name %><% if (i.options_text) { %><small><%= i.options_text %></small><% } %><% if (i.custom_text) { %><small>“<%= i.custom_text %>”</small><% } %></td>
-        <td class="r"><%= i.qty %></td><td class="r"><%= u.baht(i.unit_price) %></td><td class="r"><%= u.baht(i.unit_price * i.qty) %></td></tr>
+        <td class="r"><%= i.qty %></td><td class="r"><%= u.money(i.unit_price) %></td><td class="r"><%= u.money(i.unit_price * i.qty) %></td></tr>
       <% }) %>
     </tbody>
   </table>
   <div class="totals">
-    <div><span>ပစ္စည်းဖိုး</span><span><%= u.baht(o.subtotal) %></span></div>
-    <% if (Number(o.discount) > 0) { %><div><span>လျှော့ဈေး</span><span>− <%= u.baht(o.discount) %></span></div><% } %>
-    <% if (Number(o.shipping) > 0) { %><div><span>ပို့ခ</span><span><%= u.baht(o.shipping) %></span></div><% } %>
-    <div class="grand"><span>စုစုပေါင်း</span><span><%= u.baht(o.total) %></span></div>
-    <% if (o.mmk_rate && (o.payment === 'kbzpay' || o.payment === 'wave')) { %><div class="mmk"><span>ကျပ်</span><span><%= u.kyat(o.total * o.mmk_rate) %></span></div><% } %>
+    <div><span>ပစ္စည်းဖိုး</span><span><%= u.money(o.subtotal) %></span></div>
+    <% if (Number(o.discount) > 0) { %><div><span>လျှော့ဈေး</span><span>− <%= u.money(o.discount) %></span></div><% } %>
+    <% if (Number(o.shipping) > 0) { %><div><span>ပို့ခ</span><span><%= u.money(o.shipping) %></span></div><% } %>
+    <div class="grand"><span>စုစုပေါင်း</span><span><%= u.money(o.total) %></span></div>
+    <% if (o.mmk_rate && o.payment === 'promptpay') { %><div class="mmk"><span>ဘတ်</span><span><%= u.thb(o.total, o.mmk_rate) %></span></div><% } %>
     <div class="pay"><span>ငွေပေးချေမှု</span><span><%= u.PAYMENT[o.payment] %><%= o.source === 'web' ? ' · ' + u.DELIVERY[o.delivery] : '' %></span></div>
   </div>
   <footer class="v-foot">

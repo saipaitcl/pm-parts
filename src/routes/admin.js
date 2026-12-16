@@ -8,7 +8,7 @@ const settingsLib = require('../lib/settings');
 const { checkCsrf, uploadSingle, fileUrl, requireLogin, requireOwner, PRIVATE_DIR } = require('../lib/security');
 const { partSearch } = require('../lib/search');
 const bosync = require('../lib/bosync');
-const { STATUSES, CATEGORIES, CONDITIONS, slugify, orderCode, unitPrice, PAYMENT, VOUCHER_SQL } = require('../lib/util');
+const { STATUSES, CATEGORIES, CONDITIONS, INTERNAL_BUYERS, slugify, orderCode, unitPrice, PAYMENT, VOUCHER_SQL } = require('../lib/util');
 const report = require('../lib/report');
 
 const router = express.Router();
@@ -145,11 +145,19 @@ router.get('/products', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/products/:id/stock', checkCsrf, async (req, res, next) => {
+// Stock count correction (owner): logged with the difference and a reason.
+router.post('/products/:id/stock', requireOwner, checkCsrf, async (req, res, next) => {
   try {
     const qty = Math.max(0, parseInt(req.body.stock_qty, 10) || 0);
-    await db.query('UPDATE products SET stock_qty = $1, updated_at = now() WHERE id = $2', [qty, Number(req.params.id)]);
-    res.redirect('/admin/products');
+    const id = Number(req.params.id);
+    await db.tx(async (c) => {
+      const cur = (await c.query('SELECT stock_qty FROM products WHERE id = $1 FOR UPDATE', [id])).rows[0];
+      if (!cur || cur.stock_qty === qty) return;
+      await c.query('UPDATE products SET stock_qty = $1, updated_at = now() WHERE id = $2', [qty, id]);
+      await c.query("INSERT INTO stock_moves (product_id, delta, reason, note, user_id) VALUES ($1,$2,'adjust',$3,$4)",
+        [id, qty - cur.stock_qty, String(req.body.reason || 'Stock စစ်').slice(0, 200), req.session.user.id]);
+    });
+    res.redirect('back');
   } catch (e) { next(e); }
 });
 
@@ -198,14 +206,9 @@ router.post('/products/save', requireOwner, uploadSingle('image'), checkCsrf, as
       return res.status(400).render('admin/product_form', { title: 'ပစ္စည်း', p: { ...p, id }, optionsText: b.options || '', error: 'နာမည် ဖြည့်ပါ' });
     }
     const image = fileUrl(req.file);
-    const linked = id ? await db.one('SELECT bo_item_id, base_price, stock_qty, track_stock, allow_preorder FROM products WHERE id = $1 AND bo_item_id IS NOT NULL', [id]) : null;
-    if (linked) {
-      // price and stock come from the Back Office; "show on website" becomes the admin's hide switch
-      p.base_price = linked.base_price === null ? null : Number(linked.base_price);
-      p.stock_qty = linked.stock_qty;
-      p.track_stock = true;
-      await db.query('UPDATE products SET name_locked = TRUE, admin_hidden = $1 WHERE id = $2', [!p.active, id]);
-    }
+    // Stock changes only through purchases, sales and the logged stock adjustment.
+    if (id) { const cur = await db.one('SELECT stock_qty FROM products WHERE id = $1', [id]); if (cur) p.stock_qty = cur.stock_qty; }
+    else p.stock_qty = 0;
     const vals = [p.name, p.category, p.kind, p.short_note, p.description, p.base_price, JSON.stringify(p.options), p.allow_text,
       p.text_max, p.allow_photo, p.track_stock, p.stock_qty, p.allow_preorder, p.color, p.featured, p.active, p.sort, p.cost_price];
     if (id) {
@@ -389,8 +392,9 @@ router.post('/ledger', requireOwner, checkCsrf, async (req, res, next) => {
       return res.redirect('/admin/ledger?e=' + encodeURIComponent('ပမာဏ မှန်မှန် ဖြည့်ပါ'));
     }
     await db.query(
-      'INSERT INTO ledger (entry_date, kind, category, amount, cost, note, user_id) VALUES ($1,$2,$3,$4,$5,$6,$7)',
-      [date, kind, category, amount, kind === 'income' ? cost : null, String(req.body.note || '').trim().slice(0, 300), req.session.user.id]);
+      'INSERT INTO ledger (entry_date, kind, category, amount, cost, note, user_id, method) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
+      [date, kind, category, amount, kind === 'income' ? cost : null, String(req.body.note || '').trim().slice(0, 300), req.session.user.id,
+        PAYMENT[req.body.method] && req.body.method !== 'internal' ? req.body.method : 'cash']);
     res.redirect('/admin/ledger');
   } catch (e) { next(e); }
 });
@@ -422,7 +426,7 @@ router.post('/orders/:id/costs', requireOwner, checkCsrf, async (req, res, next)
 // takes stock and shows in Profit & Loss like a website order.
 router.get('/sales/new', async (req, res, next) => {
   try {
-    const products = await db.many('SELECT id, name, category, base_price, options, cost_price, track_stock, stock_qty FROM products WHERE active ORDER BY category, sort, id');
+    const products = await db.many('SELECT id, name, category, base_price, options, cost_price, track_stock, stock_qty FROM products ORDER BY category, sort, id');
     // Pre-filled custom lines: ?l_desc=..&l_qty=..&l_price=..
     const q = (k) => [].concat(req.query[k] === undefined ? [] : req.query[k]).map(String);
     const descs = q('l_desc'), lqty = q('l_qty'), lprice = q('l_price');
@@ -439,6 +443,13 @@ router.post('/sales', checkCsrf, async (req, res, next) => {
   try {
     const b = req.body;
     const isOwner = req.session.user.role === 'owner';
+    const s = res.locals.settings;
+    // Internal sale to SC / Service / another PM shop: price = average buying price + margin %, set in Settings.
+    const buyer = INTERNAL_BUYERS[b.buyer_shop] ? b.buyer_shop : null;
+    const margin = Number(s.internal_margin);
+    if (buyer && (s.internal_margin === '' || !(margin >= 0))) {
+      return res.redirect('/admin/sales/new?e=' + encodeURIComponent('Settings မှာ "Internal ရောင်းဈေး အမြတ် %" အရင် ထည့်ပါ'));
+    }
     const list = (k) => [].concat(b[k] === undefined ? [] : b[k]);
     const pids = list('product_id'), descs = list('desc'), qtys = list('qty'), prices = list('price');
     const ids = pids.map(Number).filter((x) => x > 0);
@@ -451,7 +462,12 @@ router.post('/sales', checkCsrf, async (req, res, next) => {
       const p = byId[Number(pids[i])];
       const desc = String(descs[i] || '').trim().slice(0, 120);
       const typed = prices[i] === '' || prices[i] === undefined ? null : Math.max(0, Number(prices[i]) || 0);
-      if (p) {
+      if (p && buyer) {
+        if (p.cost_price === null) return res.redirect('/admin/sales/new?e=' + encodeURIComponent(`${p.name} — ဝယ်ဈေး မရှိသေးပါ (ဝယ်ယူမှု အရင် မှတ်ပါ)`));
+        lines.push({ p, name: p.name, label: desc, price: Math.ceil(Math.round(Number(p.cost_price) * (100 + margin)) / 100), qty, cost: p.cost_price });
+      } else if (buyer && desc) {
+        return res.redirect('/admin/sales/new?e=' + encodeURIComponent('Internal ရောင်းရင် စာရင်းထဲက Part ကိုသာ ရွေးပါ'));
+      } else if (p) {
         const listPrice = p.base_price === null ? null : unitPrice(p, []).price;
         // Staff sell at the list price; the owner (or a product with no set price) may type a price.
         const price = listPrice !== null && !isOwner ? listPrice : (typed !== null ? typed : listPrice);
@@ -474,16 +490,16 @@ router.post('/sales', checkCsrf, async (req, res, next) => {
     }
     const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
     // Only the owner may give a discount; staff sell at the set price.
-    const discount = isOwner ? Math.min(subtotal, Math.max(0, Number(b.discount) || 0)) : 0;
-    const payment = PAYMENT[b.payment] ? b.payment : 'cash';
-    const s = res.locals.settings;
+    const discount = isOwner && !buyer ? Math.min(subtotal, Math.max(0, Number(b.discount) || 0)) : 0;
+    const payment = buyer ? 'internal' : (PAYMENT[b.payment] && b.payment !== 'internal' ? b.payment : 'cash');
     const order = await db.tx(async (c) => {
       const o = (await c.query(
         `INSERT INTO orders (code, customer_name, contact, delivery, address, payment, note, subtotal, shipping, discount, total, mmk_rate,
-           status, source, created_by, voucher_no)
-         VALUES ($1,$2,$3,'pickup','',$4,$5,$6,0,$7,$8,$9,'completed','shop',$10, ${VOUCHER_SQL}) RETURNING *`,
-        [orderCode(), String(b.customer_name || '').trim().slice(0, 80) || 'Walk-in', String(b.contact || '').trim().slice(0, 80),
-          payment, String(b.note || '').trim().slice(0, 500), subtotal, discount, subtotal - discount, Number(s.mmk_rate) || null, req.session.user.id]
+           status, source, created_by, buyer_shop, voucher_no)
+         VALUES ($1,$2,$3,'pickup','',$4,$5,$6,0,$7,$8,$9,'completed',$10,$11,$12, ${VOUCHER_SQL}) RETURNING *`,
+        [orderCode(), buyer ? INTERNAL_BUYERS[buyer] : (String(b.customer_name || '').trim().slice(0, 80) || 'Walk-in'), String(b.contact || '').trim().slice(0, 80),
+          payment, String(b.note || '').trim().slice(0, 500), subtotal, discount, subtotal - discount, Number(s.mmk_rate) || null,
+          buyer ? 'internal' : 'shop', req.session.user.id, buyer]
       )).rows[0];
       for (const l of lines) {
         if (l.p && l.p.track_stock) {
@@ -495,7 +511,7 @@ router.post('/sales', checkCsrf, async (req, res, next) => {
           `INSERT INTO order_items (order_id, product_id, product_name, options_text, unit_price, qty, preorder, unit_cost)
            VALUES ($1,$2,$3,$4,$5,$6,FALSE,$7)`, [o.id, l.p ? l.p.id : null, l.name, l.label, l.price, l.qty, l.cost]);
       }
-      await c.query('INSERT INTO order_events (order_id, status, note, user_id) VALUES ($1,$2,$3,$4)', [o.id, 'completed', 'ဆိုင်မှာ ရောင်း · ဘောင်ချာ ထုတ်', req.session.user.id]);
+      await c.query('INSERT INTO order_events (order_id, status, note, user_id) VALUES ($1,$2,$3,$4)', [o.id, 'completed', buyer ? `Internal ရောင်း · ${INTERNAL_BUYERS[buyer]}` : 'ဆိုင်မှာ ရောင်း · ဘောင်ချာ ထုတ်', req.session.user.id]);
       return o;
     });
     res.redirect(`/admin/orders/${order.id}?printed=1`);

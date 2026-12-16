@@ -1,0 +1,28 @@
+<%- include('../partials/admin_top') %>
+<p><a href="/admin/purchases">← ဝယ်ယူမှု</a></p>
+<% const left = Number(p.total) - paid; %>
+<div class="page-head" style="margin-top: 0"><div><h1><%= p.no %></h1>
+  <p class="quiet" style="margin: 4px 0 0"><%= String(p.purchase_date).slice(0, 10) %> · <%= p.supplier %><%= p.supplier_phone ? ' · ' + p.supplier_phone : '' %><%= p.internal ? ' · Internal' : '' %> · <%= p.by_name || '' %></p></div></div>
+<% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
+<div class="table-wrap" style="margin-bottom: 20px"><table>
+  <thead><tr><th>Part</th><th class="num">အရေ</th><th class="num">ဝယ်ဈေး / ခု</th><th class="num">သင့်ငွေ</th></tr></thead>
+  <tbody>
+  <% lines.forEach(function (l) { %><tr><td><a href="/admin/products/<%= l.product_id %>"><%= l.product_name %></a></td><td class="num"><%= l.qty %></td><td class="num"><%= u.money(l.unit_cost) %></td><td class="num"><%= u.money(l.unit_cost * l.qty) %></td></tr><% }) %>
+  <tr style="background: var(--soft)"><td colspan="3"><strong>စုစုပေါင်း</strong></td><td class="num"><strong><%= u.money(p.total) %></strong></td></tr>
+  </tbody>
+</table></div>
+<div class="box">
+  <h2>ငွေပေးချေမှု</h2>
+  <% pays.forEach(function (x) { %><div class="sum"><span><%= String(x.pay_date).slice(0, 10) %> · <%= PAY_METHODS[x.method] || x.method %></span><span class="num"><%= u.money(x.amount) %></span></div><% }) %>
+  <div class="sum total"><span>ကျန်ငွေ</span><span class="price" style="<%= left > 0 ? 'color: #B42318' : 'color: var(--ok)' %>"><%= left > 0 ? u.money(left) : 'ပေးပြီး' %></span></div>
+  <% if (left > 0) { %>
+  <form class="form-grid" method="post" action="/admin/purchases/<%= p.id %>/pay">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label for="amount">ပေးငွေ (ကျပ်)</label><input class="input" id="amount" name="amount" type="number" min="1" max="<%= left %>" value="<%= left %>" required></div>
+    <div class="field"><label for="pay_date">ရက်စွဲ</label><input class="input" id="pay_date" name="pay_date" type="date" value="<%= today %>"></div>
+    <div class="field"><label for="method">ပေးချေပုံ</label><select id="method" name="method"><% Object.entries(PAY_METHODS).forEach(function ([k, v]) { %><option value="<%= k %>"><%= v %></option><% }) %></select></div>
+    <div class="field" style="justify-content: flex-end"><button class="btn btn-orange" type="submit">ငွေပေး မှတ်မယ်</button></div>
+  </form>
+  <% } %>
+</div>
+<%- include('../partials/admin_bottom') %>

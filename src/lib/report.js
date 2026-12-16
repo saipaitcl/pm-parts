@@ -12,7 +12,6 @@ const LEDGER_CATEGORIES = {
     rent: 'ဆိုင်ခန်းခ',
     salary: 'လစာ',
     electricity: 'လျှပ်စစ်',
-    filament: 'Parts ဝယ် (ကုန်ဝယ်)',
     parts: 'ဆိုင်သုံး ပစ္စည်း / ပြင်ဆင်',
     shipping: 'ပို့ခ',
     marketing: 'ကြော်ငြာ',
@@ -30,7 +29,8 @@ function n(v) { return Number(v || 0); }
 async function summary(from, to) {
   const p = [from, to, REVENUE_STATUSES];
   const o = await db.one(
-    `SELECT count(*)::int AS orders, COALESCE(sum(o.subtotal - o.discount),0) AS sales, COALESCE(sum(o.shipping),0) AS shipping
+    `SELECT count(*)::int AS orders, COALESCE(sum(o.subtotal - o.discount),0) AS sales, COALESCE(sum(o.shipping),0) AS shipping,
+            COALESCE(sum(o.subtotal - o.discount) FILTER (WHERE o.source = 'internal'),0) AS internal_sales
      FROM orders o WHERE o.status = ANY($3) AND ${ODATE} BETWEEN $1 AND $2`, p);
   const c = await db.one(
     `SELECT COALESCE(sum(i.unit_cost * i.qty),0) AS cogs,
@@ -51,7 +51,7 @@ async function summary(from, to) {
   const gross = revenue - cogs;
   const net = gross - expenseTotal;
   return {
-    orders: o.orders, sales: n(o.sales), shipping: n(o.shipping), otherIncome, revenue,
+    orders: o.orders, sales: n(o.sales), internalSales: n(o.internal_sales), shipping: n(o.shipping), otherIncome, revenue,
     cogs, onlineCogs: n(c.cogs), offlineCost, missingCost: c.missing, gross,
     grossMargin: revenue ? (gross / revenue) * 100 : 0,
     expenses, income, expenseTotal, net, netMargin: revenue ? (net / revenue) * 100 : 0,

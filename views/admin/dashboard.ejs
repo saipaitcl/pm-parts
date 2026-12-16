@@ -5,14 +5,14 @@
   <a class="stat" href="/admin/orders?status=confirmed" style="text-decoration: none"><div class="quiet">ပြင်ဆင်ရန်</div><div class="n"><%= (counts.confirmed || 0) %></div></a>
   <a class="stat" href="/admin/orders?status=printing" style="text-decoration: none"><div class="quiet">ပြင်ဆင်နေဆဲ</div><div class="n"><%= counts.printing || 0 %></div></a>
   <a class="stat" href="/admin/orders?status=ready" style="text-decoration: none"><div class="quiet">ပို့/လာယူရန်</div><div class="n"><%= counts.ready || 0 %></div></a>
-  <div class="stat"><div class="quiet">ယနေ့ · <%= today.n %> orders</div><div class="n"><%= u.baht(today.sum) %></div></div>
-  <div class="stat"><div class="quiet">ဒီလ · <%= month.n %> orders</div><div class="n"><%= u.baht(month.sum) %></div></div>
+  <div class="stat"><div class="quiet">ယနေ့ · <%= today.n %> orders</div><div class="n"><%= u.money(today.sum) %></div></div>
+  <div class="stat"><div class="quiet">ဒီလ · <%= month.n %> orders</div><div class="n"><%= u.money(month.sum) %></div></div>
 </div>
 <% if (pnl) { %>
   <a class="box" href="/admin/reports" style="margin-bottom: 24px; text-decoration: none; flex-direction: row; flex-wrap: wrap; gap: 24px; align-items: center">
-    <div><div class="quiet">ဒီလ ဝင်ငွေ</div><div class="num" style="font-size: 22px"><%= u.baht(pnl.revenue) %></div></div>
-    <div><div class="quiet">ကုန်ကျ (ပစ္စည်း + အသုံးစရိတ်)</div><div class="num" style="font-size: 22px"><%= u.baht(pnl.cogs + pnl.expenseTotal) %></div></div>
-    <div><div class="quiet">ဒီလ အမြတ်/အရှုံး</div><div class="num" style="font-size: 22px; color: <%= pnl.net >= 0 ? 'var(--ok)' : '#B42318' %>"><%= u.baht(pnl.net) %></div></div>
+    <div><div class="quiet">ဒီလ ဝင်ငွေ</div><div class="num" style="font-size: 22px"><%= u.money(pnl.revenue) %></div></div>
+    <div><div class="quiet">ကုန်ကျ (ပစ္စည်း + အသုံးစရိတ်)</div><div class="num" style="font-size: 22px"><%= u.money(pnl.cogs + pnl.expenseTotal) %></div></div>
+    <div><div class="quiet">ဒီလ အမြတ်/အရှုံး</div><div class="num" style="font-size: 22px; color: <%= pnl.net >= 0 ? 'var(--ok)' : '#B42318' %>"><%= u.money(pnl.net) %></div></div>
     <span class="go" style="margin-left: auto; color: var(--orange-text); font-weight: 700">Profit &amp; Loss →</span>
   </a>
 <% } %>
