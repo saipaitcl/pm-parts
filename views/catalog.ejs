@@ -20,7 +20,7 @@
         <span><%= q ? '"' + q + '" · ' : '' %><%= brand ? brand + ' · ' : '' %><%= products.length %> items</span>
       </div>
       <% if (!products.length) { %><div class="box">
-        <p style="margin: 0">ရှာတဲ့ Part မတွေ့သေးပါ။ Website မှာ မတင်ရသေးတာ ရှိနိုင်လို့ ဆိုင်ကို မေးကြည့်ပါ။</p>
+        <p style="margin: 0">No matching parts found. It may not be listed on the website yet, so please ask the shop.</p>
         <% if (settings.shop_phone) { %><a class="btn" href="tel:<%= settings.shop_phone.replace(/\s/g,'') %>">Call · <%= settings.shop_phone %></a><% } %>
       </div><% } %>
       <div class="sgrid"><% products.forEach(function (p) { %><%- include('partials/pcard', { p }) %><% }) %></div>

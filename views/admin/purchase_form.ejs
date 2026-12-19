@@ -1,7 +1,7 @@
 <%- include('../partials/admin_top') %>
 <p><a href="/admin/purchases">← Purchases</a></p>
 <h1 style="font-size: 28px; margin: 8px 0 6px">New purchase</h1>
-<p class="quiet" style="margin: 0 0 20px">Part တစ်ခုချင်း အရေအတွက်နဲ့ ဝယ်ဈေး (ကျပ်) ထည့်ပါ — Stock တိုးပြီး ပျမ်းမျှ ဝယ်ဈေး အလိုလို ပြင်ပါမယ်။ စာရင်းမှာ မရှိတဲ့ Part ဆိုရင် <a href="/admin/products/new" target="_blank" rel="noopener">New part</a> အရင်ဖွင့်ပါ။</p>
+<p class="quiet" style="margin: 0 0 20px">Enter the quantity and cost price (Kyat) for each part — stock goes up and the average cost updates automatically. If a part is not in the list, add it first with <a href="/admin/products/new" target="_blank" rel="noopener">New part</a>.</p>
 <% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
 <form method="post" action="/admin/purchases" id="purchase" style="display: flex; flex-direction: column; gap: 20px">
   <input type="hidden" name="_csrf" value="<%= csrf %>">

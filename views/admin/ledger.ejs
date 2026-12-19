@@ -1,5 +1,5 @@
 <%- include('../partials/admin_top') %>
-<div class="page-head" style="margin-top: 0"><div><h1>Ledger</h1><p class="quiet" style="margin: 4px 0 0">Website ပြင်ပ ဝင်ငွေ (ဆိုင်/B2B အရောင်း) နဲ့ အသုံးစရိတ်များ · Website order တွေက အလိုလို ပါပြီးသား</p></div><a class="btn btn-ghost btn-sm" href="/admin/reports?range=<%= r.range %>&from=<%= r.from %>&to=<%= r.to %>">Profit &amp; Loss →</a></div>
+<div class="page-head" style="margin-top: 0"><div><h1>Ledger</h1><p class="quiet" style="margin: 4px 0 0">Income from outside the website (shop / B2B sales) and expenses · Website orders are included automatically</p></div><a class="btn btn-ghost btn-sm" href="/admin/reports?range=<%= r.range %>&from=<%= r.from %>&to=<%= r.to %>">Profit &amp; Loss →</a></div>
 <% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
 <form class="box" method="post" action="/admin/ledger" style="margin-bottom: 24px">
   <h2>Add new</h2>

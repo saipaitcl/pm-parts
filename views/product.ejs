@@ -58,7 +58,7 @@
       <% } else { %>
         <div class="box">
           <h2>Ask for price</h2>
-          <p class="muted" style="margin: 0">Laptop Model နဲ့ ဒီ Part ရဲ့ နာမည်ကို ပို့ပြီး ဈေးနဲ့ Stock မေးနိုင်ပါတယ်။</p>
+          <p class="muted" style="margin: 0">Send us your laptop model and the name of this part to ask about price and stock.</p>
           <% if (settings.shop_phone) { %><a class="btn" href="tel:<%= settings.shop_phone.replace(/\s/g,'') %>">Call · <%= settings.shop_phone %></a><% } %>
           <% (settings.contact_links || '').split('\n').map(s => s.trim()).filter(s => /^https?:\/\//.test(s)).forEach(function (l) { %>
             <a class="btn btn-ghost" href="<%= l %>" rel="noopener" target="_blank"><%= l.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] %></a>
@@ -67,8 +67,8 @@
       <% } %>
       <div class="info">
         <% if (settings.production_days) { %><div>Delivery time <%= settings.production_days %></div><% } %>
-        <div>ဝယ်ခင် Laptop Model နဲ့ ကိုက်/မကိုက် မသေချာရင် ဆိုင်ကို အရင်မေးပါ</div>
-        <div>ဆိုင်မှာ လာယူ/တပ်ဆင် ဒါမှမဟုတ် ထိုင်း/မြန်မာ ဘက် ပို့ပေး</div>
+        <div>Not sure it fits your laptop model? Ask the shop before you buy</div>
+        <div>Pick up or installation at the shop, or delivery in Thailand / Myanmar</div>
       </div>
     </div>
   </div>

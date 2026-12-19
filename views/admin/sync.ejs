@@ -4,9 +4,9 @@
 </div>
 <% if (done) { %><div class="alert" role="status" style="margin-bottom: 16px; background: var(--ok-bg); color: var(--ok)">Sync done</div><% } %>
 <div class="box" style="margin-bottom: 20px">
-  <p style="margin: 0 0 8px">pmbusiness.cloud Back Office က <strong>ဈေး (฿ / ကျပ်)</strong>၊ <strong>ဆိုင်အလိုက် Stock</strong>၊ <strong>ပုံ</strong> ကို ၅ မိနစ်တစ်ခါ အလိုအလျောက် ယူပါတယ်။
-  Back Office မှာ ဈေး/Stock ပြင်ရင် ဒီ website မှာ အလိုလို ပြောင်းပါမယ်။ ဒီမှာ ပြင်ရမှာက နာမည်၊ Part No.၊ ကိုက်ညီတဲ့ Model၊ ဖော်ပြချက်၊ Warranty နဲ့ ပြ/ဖျောက် ပဲ ဖြစ်ပါတယ်။</p>
-  <p class="quiet" style="margin: 0">Back Office မှာ RAM · SSD/HDD · Laptop Battery/Charger · Cable/Adapter · Accessories အမျိုးအစားထဲက Laptop Part တွေကိုပဲ ယူပါတယ် (Desktop RAM, Mouse စတာတွေ မယူပါ)။ ကျပ်ဈေးပဲ ရှိတဲ့ Part တွေကို Settings က ငွေလဲနှုန်းနဲ့ ฿ ပြောင်းပြီးမှ online ဝယ်လို့ရပါမယ်။</p>
+  <p style="margin: 0 0 8px"><strong>Prices (฿ / Kyat)</strong>, <strong>stock per shop</strong> and <strong>photos</strong> are pulled from the pmbusiness.cloud Back Office automatically every 5 minutes.
+  When a price or stock changes in the Back Office, this website updates automatically. Here you only edit the name, part no., compatible models, description, warranty and show/hide.</p>
+  <p class="quiet" style="margin: 0">Only laptop parts in the Back Office categories RAM · SSD/HDD · Laptop Battery/Charger · Cable/Adapter · Accessories are pulled (not desktop RAM, mice, etc.). Parts with only a Kyat price can be bought online once they are converted to ฿ with the exchange rate in Settings.</p>
 </div>
 <div class="stats" style="margin-bottom: 20px">
   <div class="stat"><div class="quiet">Last sync</div><div class="n" style="font-size: 18px"><%= st.at ? new Date(st.at).toLocaleString('en-GB', { timeZone: 'Asia/Yangon' }) : '—' %></div></div>

@@ -1,7 +1,7 @@
 <%- include('../partials/admin_top') %>
 <p><a href="/admin/orders">← Orders</a></p>
 <h1 style="font-size: 28px; margin: 8px 0 6px">New Sale</h1>
-<p class="quiet" style="margin: 0 0 20px">ဆိုင်မှာ ရောင်းတာ၊ B2B order တွေကို ဒီမှာ ထည့်ပါ — stock နုတ်ပြီး Profit &amp; Loss ထဲ အလိုလို ပါမယ်<%= user.role !== 'owner' ? ' · ဈေးသတ်မှတ်ပြီးသား ပစ္စည်းကို စာရင်းဈေးနဲ့သာ ရောင်းလို့ရ' : '' %></p>
+<p class="quiet" style="margin: 0 0 20px">Enter shop sales and B2B orders here — stock is deducted and the sale is added to Profit &amp; Loss automatically<%= user.role !== 'owner' ? ' · Items with a set price can only be sold at the list price' : '' %></p>
 <% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
 <form method="post" action="/admin/sales" id="sale" data-owner="<%= user.role === 'owner' ? '1' : '0' %>" data-margin="<%= settings.internal_margin %>" style="display: flex; flex-direction: column; gap: 20px">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
@@ -10,7 +10,7 @@
       <option value="">Customer (external)</option>
       <optgroup label="Internal — PM shop / dept (cost + <%= settings.internal_margin || '?' %>%)"><% Object.entries(u.INTERNAL_BUYERS).forEach(function ([k, v]) { %><option value="<%= k %>"><%= v %></option><% }) %></optgroup>
     </select>
-    <p class="quiet" id="internal-note" style="margin: 0" hidden>Internal ဆိုရင် ဈေးကို ဝယ်ဈေး + အမြတ် % နဲ့ အလိုလို တွက်ပြီး ငွေပေးချေမှုက "inter-shop account" ဖြစ်ပါမယ်</p></div>
+    <p class="quiet" id="internal-note" style="margin: 0" hidden>For internal sales, the price is calculated automatically as cost + margin %, and payment is set to "inter-shop account"</p></div>
   </section>
   <section class="box">
     <h2>Parts</h2>

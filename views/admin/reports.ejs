@@ -13,7 +13,7 @@
   <div class="stat"><div class="quiet">Expenses</div><div class="n"><%= u.money(sum.expenseTotal) %></div></div>
   <div class="stat" style="border-color: <%= sum.net >= 0 ? 'var(--ok)' : '#B42318' %>; border-width: 2px"><div class="quiet"><%= sum.net >= 0 ? 'Net profit' : 'Net loss' %></div><div class="n" style="<%= neg(sum.net) %>"><%= u.money(sum.net) %></div><div class="quiet">margin <%= pct(sum.netMargin) %></div></div>
 </div>
-<% if (sum.missingCost) { %><div class="alert" style="background: var(--warn-bg); color: var(--warn); margin-bottom: 20px">Cost မထည့်ရသေးတဲ့ order ပစ္စည်း <%= sum.missingCost %> ခု ရှိပါတယ် — အမြတ်က တကယ်ထက် များပြနေမယ်။ ပစ္စည်းများ မှာ cost ထည့်ပြီး order တစ်ခုချင်းမှာလည်း ပြင်လို့ရပါတယ်။</div><% } %>
+<% if (sum.missingCost) { %><div class="alert" style="background: var(--warn-bg); color: var(--warn); margin-bottom: 20px">Order items with no cost yet: <%= sum.missingCost %> — profit is showing higher than it really is. Add the cost under Parts; you can also correct it on each order.</div><% } %>
 
 <div class="layout" style="padding-bottom: 24px">
   <div class="main-col">
