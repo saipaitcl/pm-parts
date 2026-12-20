@@ -47,4 +47,17 @@ router.get('/summary', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// Products + own stock for the Back Office stock page (shops look up what PM Parts has). Never sends cost_price.
+router.get('/stock', async (req, res, next) => {
+  try {
+    if (!(await keyOk(req))) return res.status(401).json({ error: 'unauthorized' });
+    const { CATEGORIES, CONDITIONS } = require('../lib/util');
+    const items = await db.many(
+      `SELECT id, slug, name, category, kind, brand, part_no, condition, compatible, short_note, base_price AS price, track_stock, stock_qty, allow_preorder
+         FROM products WHERE active ORDER BY sort, name, id LIMIT 3000`);
+    res.set('Cache-Control', 'no-store').json({ categories: CATEGORIES, conditions: CONDITIONS,
+      items: items.map((p) => ({ ...p, price: p.price === null ? null : Number(p.price) })) });
+  } catch (e) { next(e); }
+});
+
 module.exports = router;
