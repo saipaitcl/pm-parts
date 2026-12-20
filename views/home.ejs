@@ -9,7 +9,7 @@
       <p>Screens, keyboards, batteries, adapters, RAM and SSDs — installed at our shop or delivered to you.</p>
       <a class="sb-btn" href="/catalog">Shop now</a>
     </div>
-    <img class="sb-art" src="/static/img/cat/screen.webp?v=3" alt="">
+    <img class="sb-art" src="/static/img/cat/screen.webp?v=4" alt="">
   </div>
   <div class="sb-side">
     <div class="sb-card warm"><b>Installation at shop</b><span>Buy a part and we fit it on the spot</span></div>
@@ -24,25 +24,29 @@
   <span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>We check model fit first</span>
 </section>
 
-<section class="panel">
-  <div class="panel-head"><h2>Categories</h2><a href="/catalog">View all ›</a></div>
-  <div class="sc-grid">
-    <a class="sc-item" href="/catalog?cat=screen"><span class="sc-ic"><img src="/static/img/cat/screen.webp?v=3" alt=""></span><span>Screen / LCD</span><% if (counts.screen) { %><small><%= counts.screen %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=keyboard"><span class="sc-ic"><img src="/static/img/cat/keyboard.svg" alt=""></span><span>Keyboard</span><% if (counts.keyboard) { %><small><%= counts.keyboard %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=battery"><span class="sc-ic"><img src="/static/img/cat/battery.svg" alt=""></span><span>Battery</span><% if (counts.battery) { %><small><%= counts.battery %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=charger"><span class="sc-ic"><img src="/static/img/cat/charger.svg" alt=""></span><span>Adapter / Charger</span><% if (counts.charger) { %><small><%= counts.charger %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=ram"><span class="sc-ic"><img src="/static/img/cat/ram.svg" alt=""></span><span>RAM</span><% if (counts.ram) { %><small><%= counts.ram %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=ssd"><span class="sc-ic"><img src="/static/img/cat/ssd.svg" alt=""></span><span>SSD / HDD</span><% if (counts.ssd) { %><small><%= counts.ssd %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=body"><span class="sc-ic"><img src="/static/img/cat/body.svg" alt=""></span><span>Hinge / Case</span><% if (counts.body) { %><small><%= counts.body %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=fan"><span class="sc-ic"><img src="/static/img/cat/fan.svg" alt=""></span><span>Fan / Cooling</span><% if (counts.fan) { %><small><%= counts.fan %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=board"><span class="sc-ic"><img src="/static/img/cat/board.svg" alt=""></span><span>Board / Port</span><% if (counts.board) { %><small><%= counts.board %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=cpu"><span class="sc-ic"><img src="/static/img/cat/cpu.svg" alt=""></span><span>CPU</span><% if (counts.cpu) { %><small><%= counts.cpu %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=mainboard"><span class="sc-ic"><img src="/static/img/cat/mainboard.svg" alt=""></span><span>Motherboard</span><% if (counts.mainboard) { %><small><%= counts.mainboard %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=gpu"><span class="sc-ic"><img src="/static/img/cat/gpu.svg" alt=""></span><span>Graphics Card</span><% if (counts.gpu) { %><small><%= counts.gpu %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=psu"><span class="sc-ic"><img src="/static/img/cat/psu.svg" alt=""></span><span>Power Supply</span><% if (counts.psu) { %><small><%= counts.psu %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=casing"><span class="sc-ic"><img src="/static/img/cat/casing.svg" alt=""></span><span>PC Case / Fan</span><% if (counts.casing) { %><small><%= counts.casing %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=ups"><span class="sc-ic"><img src="/static/img/cat/ups.svg" alt=""></span><span>UPS</span><% if (counts.ups) { %><small><%= counts.ups %> items</small><% } %></a>
-    <a class="sc-item" href="/catalog?cat=other"><span class="sc-ic"><img src="/static/img/cat/other.svg" alt=""></span><span>Accessories</span><% if (counts.other) { %><small><%= counts.other %> items</small><% } %></a>
+<section class="cats">
+  <div class="cats-head"><h2>Shop by Category</h2><a href="/catalog">View all ›</a></div>
+  <div class="cg">
+    <% [
+      ['keyboard', 'Keyboard', 'cat=keyboard'],
+      ['battery', 'Battery', 'cat=battery'],
+      ['fan', 'Fan', 'cat=fan'],
+      ['ssd', 'Hard Drive / SSD', 'cat=ssd'],
+      ['cpu', 'CPU / Processor', 'cat=cpu'],
+      ['ram', 'Memory / RAM', 'cat=ram'],
+      ['screen', 'Screen', 'cat=screen'],
+      ['charger', 'Power Adapter', 'cat=charger'],
+      ['mainboard', 'Motherboard', 'cat=mainboard'],
+      ['body', 'Palmrest / Touchpad', 'cat=body'],
+      ['hinge', 'Hinges', 'cat=body&q=hinge'],
+      ['speaker', 'Speakers', 'q=speaker'],
+    ].forEach(function (c) { %><a class="cg-card" href="/catalog?<%= c[2] %>">
+      <span class="cg-pic"><img src="/static/img/cat/<%= c[0] %>.webp?v=4" alt="" width="584" height="584"></span>
+      <span class="cg-txt"><b><%= c[1] %></b><span>Shop now ›</span></span>
+    </a><% }) %>
+  </div>
+  <div class="cg-more">
+    <% [['gpu', 'Graphics Card'], ['psu', 'Power Supply'], ['casing', 'PC Case / Fan'], ['ups', 'UPS'], ['board', 'Board / Port'], ['other', 'Accessories']].forEach(function (c) { %><a href="/catalog?cat=<%= c[0] %>"><img src="/static/img/cat/<%= c[0] %>.svg" alt="" width="28" height="28"><%= c[1] %></a><% }) %>
   </div>
 </section>
 
