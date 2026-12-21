@@ -9,7 +9,7 @@
     <% if (p.short_note) { %><span class="sp-note"><%= p.short_note %></span><% } %>
     <span class="sp-foot">
       <span class="sp-price<%= p.base_price === null ? ' ask' : '' %>"><%= p.base_price === null ? 'Ask for price' : u.money(p.base_price) %></span>
-      <% if (p.track_stock) { %><span class="sp-stock <%= p.stock_qty > 0 ? 'ok' : '' %>"><%= p.stock_qty > 0 ? 'In stock' : (p.allow_preorder ? 'Pre-order' : 'Out of stock') %></span><% } %>
+      <% if (p.track_stock) { %><span class="sp-stock <%= p.stock_qty > 0 ? 'ok' : '' %>"><%= p.stock_qty > 0 ? 'In stock' : (p.allow_preorder ? 'Pre-order' + (pre.SOURCES[p.preorder_source] ? ' · ' + pre.SOURCES[p.preorder_source] : '') : 'Out of stock') %></span><% } %>
     </span>
     <% if (p.base_price !== null && u.thb(p.base_price, settings.mmk_rate)) { %><span class="sp-note">≈ <%= u.thb(p.base_price, settings.mmk_rate) %></span><% } %>
   </span>

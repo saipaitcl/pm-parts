@@ -9,7 +9,7 @@
       <td><%= o.customer_name %><br><span class="quiet"><%= o.contact %></span></td>
       <td><%= o.source === 'shop' ? 'Shop sale' : u.DELIVERY[o.delivery] %><br><span class="quiet"><%= u.PAYMENT[o.payment] %></span></td>
       <td class="num"><%= u.money(o.total) %></td>
-      <td><span class="st st-<%= o.status %>"><%= u.STATUSES[o.status] || o.status %></span></td>
+      <td><span class="st st-<%= o.status %>"><%= u.STATUSES[o.status] || o.status %></span><% if (o.is_preorder) { %><br><span class="quiet">Pre-order<% if (pre.isLate(o)) { %> · <strong style="color: #B42318">LATE</strong><% } else if (o.due_date && pre.WAITING.includes(o.status)) { %> · by <%= o.due_date %><% } %></span><% } %></td>
     </tr>
   <% }) %>
   </tbody>

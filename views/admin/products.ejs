@@ -16,7 +16,7 @@
       <% if (user.role === 'owner') { %><td class="num"><%= p.cost_price === null ? '—' : u.money(p.cost_price) %></td><% } %>
       <td><% if (p.track_stock && user.role === 'owner') { %>
         <form class="inline-form" method="post" action="/admin/products/<%= p.id %>/stock"><input type="hidden" name="_csrf" value="<%= csrf %>"><label class="sr-only" for="s<%= p.id %>">Stock</label><input class="input" id="s<%= p.id %>" type="number" min="0" name="stock_qty" value="<%= p.stock_qty %>"><input type="hidden" name="reason" value="Stock check"><button class="btn btn-sm btn-ghost" title="Correct after stock check — logged">Edit</button></form>
-      <% } else { %><%= p.track_stock ? p.stock_qty : '—' %><% } %></td>
+      <% } else { %><%= p.track_stock ? p.stock_qty : '—' %><% } %><% if (p.track_stock && p.allow_preorder) { %><span class="quiet">Pre-order OK</span><% } %></td>
       <td><%= p.active ? 'Shown' : 'Hidden' %><%= p.featured ? ' · Home' : '' %></td>
       <% if (user.role === 'owner') { %><td><a class="btn btn-sm btn-ghost" href="/admin/products/<%= p.id %>">Edit</a></td><% } %>
     </tr>

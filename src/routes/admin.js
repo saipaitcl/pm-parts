@@ -8,8 +8,9 @@ const settingsLib = require('../lib/settings');
 const { checkCsrf, uploadSingle, fileUrl, requireLogin, requireOwner, PRIVATE_DIR } = require('../lib/security');
 const { partSearch } = require('../lib/search');
 const bosync = require('../lib/bosync');
-const { STATUSES, CATEGORIES, CONDITIONS, INTERNAL_BUYERS, slugify, orderCode, unitPrice, PAYMENT, VOUCHER_SQL } = require('../lib/util');
+const { STATUSES, STOCK_STATUSES, CATEGORIES, CONDITIONS, INTERNAL_BUYERS, slugify, orderCode, unitPrice, PAYMENT, VOUCHER_SQL } = require('../lib/util');
 const report = require('../lib/report');
+const preorder = require('../lib/preorder');
 
 const router = express.Router();
 router.use((req, res, next) => { res.locals.admin = true; res.locals.path = req.path; next(); });
@@ -36,6 +37,9 @@ router.post('/logout', checkCsrf, (req, res) => req.session.destroy(() => res.re
 
 router.use(requireLogin);
 
+// Paid minus refunded for order "o"
+const NET_PAID = "(SELECT COALESCE(sum(CASE WHEN x.kind = 'refund' THEN -x.amount ELSE x.amount END), 0) FROM order_payments x WHERE x.order_id = o.id)";
+
 // ---------- dashboard ----------
 router.get('/', async (req, res, next) => {
   try {
@@ -44,9 +48,14 @@ router.get('/', async (req, res, next) => {
     const month = await db.one("SELECT count(*)::int AS n, COALESCE(sum(total),0) AS sum FROM orders WHERE created_at >= date_trunc('month', now()) AND status <> 'cancelled'");
     const recent = await db.many('SELECT * FROM orders ORDER BY created_at DESC LIMIT 8');
     const lowStock = await db.many('SELECT id, name, stock_qty FROM products WHERE active AND track_stock AND stock_qty <= 2 ORDER BY stock_qty, name');
+    const pre = await db.one(
+      `SELECT count(*) FILTER (WHERE status = 'deposit')::int AS to_order, count(*) FILTER (WHERE status = 'ordered')::int AS on_way,
+              count(*) FILTER (WHERE status = ANY($1) AND due_date < $2)::int AS late,
+              count(*) FILTER (WHERE status = 'cancelled' AND ${NET_PAID} > deposit_kept)::int AS refunds
+         FROM orders o WHERE is_preorder`, [preorder.WAITING, preorder.today()]);
     let pnl = null;
     if (req.session.user.role === 'owner') { const r = monthRange(0); pnl = await report.summary(r.from, r.to); }
-    res.render('admin/dashboard', { title: 'Dashboard', counts: Object.fromEntries(counts.map((c) => [c.status, c.n])), today, month, recent, lowStock, pnl });
+    res.render('admin/dashboard', { title: 'Dashboard', counts: Object.fromEntries(counts.map((c) => [c.status, c.n])), today, month, recent, lowStock, pnl, preStats: pre });
   } catch (e) { next(e); }
 });
 
@@ -55,12 +64,16 @@ router.get('/orders', async (req, res, next) => {
   try {
     const status = STATUSES[req.query.status] ? req.query.status : '';
     const q = String(req.query.q || '').trim().slice(0, 60);
+    const view = ['pre', 'late', 'refund'].includes(req.query.view) ? req.query.view : '';
     const params = [];
     let where = 'WHERE TRUE';
     if (status) { params.push(status); where += ` AND status = $${params.length}`; }
+    if (view) where += ' AND is_preorder';
+    if (view === 'late') { params.push(preorder.WAITING, preorder.today()); where += ` AND status = ANY($${params.length - 1}) AND due_date < $${params.length}`; }
+    if (view === 'refund') where += ` AND status = 'cancelled' AND ${NET_PAID} > deposit_kept`;
     if (q) { params.push('%' + q + '%'); where += ` AND (code ILIKE $${params.length} OR voucher_no ILIKE $${params.length} OR customer_name ILIKE $${params.length} OR contact ILIKE $${params.length})`; }
-    const orders = await db.many(`SELECT * FROM orders ${where} ORDER BY created_at DESC LIMIT 200`, params);
-    res.render('admin/orders', { title: 'Orders', orders, status, q });
+    const orders = await db.many(`SELECT * FROM orders o ${where} ORDER BY created_at DESC LIMIT 200`, params);
+    res.render('admin/orders', { title: 'Orders', orders, status, q, view });
   } catch (e) { next(e); }
 });
 
@@ -70,32 +83,124 @@ router.get('/orders/:id', async (req, res, next) => {
     if (!o) return next();
     const items = await db.many('SELECT * FROM order_items WHERE order_id = $1 ORDER BY id', [o.id]);
     const events = await db.many('SELECT e.*, u.display_name FROM order_events e LEFT JOIN users u ON u.id = e.user_id WHERE order_id = $1 ORDER BY e.created_at DESC', [o.id]);
-    res.render('admin/order', { title: o.code, o, items, events });
+    const pays = await db.many('SELECT x.*, u.display_name FROM order_payments x LEFT JOIN users u ON u.id = x.user_id WHERE order_id = $1 ORDER BY x.id', [o.id]);
+    res.render('admin/order', { title: o.code, o, items, events, pays, m: preorder.money(o, pays), error: req.query.e || '' });
   } catch (e) { next(e); }
 });
 
 router.post('/orders/:id/status', checkCsrf, async (req, res, next) => {
+  const back = (msg) => res.redirect(`/admin/orders/${Number(req.params.id)}?e=` + encodeURIComponent(msg));
   try {
     const id = Number(req.params.id);
     const status = STATUSES[req.body.status] ? req.body.status : null;
+    const publicNote = String(req.body.public_note || '').trim().slice(0, 500);
     const note = String(req.body.note || '').trim().slice(0, 500);
     if (status) {
       await db.tx(async (c) => {
-        const prev = (await c.query('SELECT status FROM orders WHERE id = $1 FOR UPDATE', [id])).rows[0];
+        const prev = (await c.query('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [id])).rows[0];
         if (!prev) return;
-        await c.query('UPDATE orders SET status = $1, staff_note = $2, updated_at = now() WHERE id = $3', [status, note, id]);
+        if (prev.is_preorder) await checkPreorderStep(c, prev, status);
+        else if (!STOCK_STATUSES.includes(status)) throw stop('This status is only for pre-orders');
+        await c.query('UPDATE orders SET status = $1, staff_note = $2, public_note = $4, updated_at = now() WHERE id = $3', [status, note, id, publicNote]);
         // Cancelling puts stock taken by this order back on the shelf.
         if (status === 'cancelled' && prev.status !== 'cancelled') {
-          await c.query(
-            `UPDATE products p SET stock_qty = p.stock_qty + i.qty FROM order_items i
-             WHERE i.order_id = $1 AND i.product_id = p.id AND p.track_stock AND NOT i.preorder`, [id]);
+          await returnStock(c, id);
         }
         await c.query('INSERT INTO order_events (order_id, status, note, user_id) VALUES ($1,$2,$3,$4)', [id, status, note, req.session.user.id]);
       });
     }
     res.redirect('/admin/orders/' + id);
-  } catch (e) { next(e); }
+  } catch (e) { if (e.userMsg) return back(e.userMsg); next(e); }
 });
+
+// ---------- pre-orders ----------
+const stop = (msg) => Object.assign(new Error(msg), { userMsg: msg });
+const paysOf = async (c, id) => (await c.query('SELECT * FROM order_payments WHERE order_id = $1 ORDER BY id', [id])).rows;
+
+// Money and stock must be right before a pre-order moves on.
+async function checkPreorderStep(c, o, status) {
+  if (status === o.status) return; // only the notes changed
+  if (o.status === 'cancelled') throw stop('This pre-order is cancelled and cannot be opened again');
+  if (status === 'cancelled') throw stop('Use "Cancel pre-order" and choose the reason');
+  const step = preorder.STEPS.indexOf(status);
+  if (step < 0) throw stop('This status is not used for pre-orders');
+  const m = preorder.money(o, await paysOf(c, o.id));
+  if (step > 0 && m.dueNow > 0) throw stop('Record the deposit first');
+  if (step === 0) throw stop('The deposit is already recorded');
+  if (step >= preorder.STEPS.indexOf('shipped') && m.balance > 0) throw stop('Record the balance payment first');
+  if (step >= preorder.STEPS.indexOf('arrived')) {
+    const items = (await c.query('SELECT * FROM order_items WHERE order_id = $1 AND preorder AND NOT allocated ORDER BY id', [o.id])).rows;
+    for (const i of items) {
+      if (!(await preorder.allocate(c, i))) throw stop(`${i.product_name} ×${i.qty} is not in stock yet — enter it under Purchases first`);
+    }
+  }
+}
+
+// Deposit, balance or refund. The deposit starts the arrival deadline.
+router.post('/orders/:id/pay', checkCsrf, async (req, res, next) => {
+  const id = Number(req.params.id);
+  const url = '/admin/orders/' + id;
+  try {
+    await db.tx(async (c) => {
+      const o = (await c.query('SELECT * FROM orders WHERE id = $1 AND is_preorder FOR UPDATE', [id])).rows[0];
+      if (!o) throw stop('Pre-order not found');
+      const m = preorder.money(o, await paysOf(c, id));
+      const kind = o.status === 'cancelled' ? 'refund' : 'payment';
+      const max = kind === 'refund' ? m.refundDue : m.balance;
+      const amount = Math.round(Number(req.body.amount));
+      const method = PAYMENT[req.body.method] && req.body.method !== 'internal' ? req.body.method : 'cash';
+      // Same form sent twice (double click, back button): the totals no longer match.
+      if (req.body.kind !== kind || Number(req.body.seen) !== m.paid - m.refunded) throw stop('This order has changed since the page was opened. Please check and try again');
+      if (!(amount > 0)) throw stop('Enter an amount');
+      if (amount > max) throw stop(`The amount is more than what is due (${max.toLocaleString('en-US')} Ks)`);
+      await c.query('INSERT INTO order_payments (order_id, kind, amount, method, pay_date, user_id) VALUES ($1,$2,$3,$4,$5,$6)',
+        [id, kind, amount, method, preorder.today(), req.session.user.id]);
+      let status = o.status;
+      if (kind === 'payment' && o.status === 'checking' && amount >= m.dueNow) {
+        status = 'deposit';
+        await c.query('UPDATE orders SET status = $1, due_date = $2::date + max_days, updated_at = now() WHERE id = $3', [status, preorder.today(), id]);
+      }
+      await c.query('INSERT INTO order_events (order_id, status, note, user_id) VALUES ($1,$2,$3,$4)',
+        [id, status, `${kind === 'refund' ? 'Refund sent' : 'Payment received'} ${amount.toLocaleString('en-US')} Ks · ${PAYMENT[method]}`, req.session.user.id]);
+    });
+    res.redirect(url);
+  } catch (e) { if (e.userMsg) return res.redirect(url + '?e=' + encodeURIComponent(e.userMsg)); next(e); }
+});
+
+// Late or shop's fault: everything is refunded. Customer cancels: the deposit is kept, anything above it is refunded.
+router.post('/orders/:id/cancel', checkCsrf, async (req, res, next) => {
+  const id = Number(req.params.id);
+  const url = '/admin/orders/' + id;
+  try {
+    const reason = preorder.CANCEL_REASONS[req.body.reason] ? req.body.reason : null;
+    await db.tx(async (c) => {
+      const o = (await c.query('SELECT * FROM orders WHERE id = $1 AND is_preorder FOR UPDATE', [id])).rows[0];
+      if (!o || !reason) throw stop('Choose a reason');
+      if (o.status === 'cancelled') throw stop('Already cancelled');
+      if (o.status === 'completed') throw stop('This order is already completed');
+      if (reason === 'customer' && preorder.isLate(o)) throw stop('The deadline has passed, so the customer gets a full refund. Choose "Did not arrive in time"');
+      const { paid } = preorder.money(o, await paysOf(c, id));
+      const kept = reason === 'customer' ? Math.min(paid, Number(o.deposit)) : 0;
+      await c.query("UPDATE orders SET status = 'cancelled', cancel_reason = $1, deposit_kept = $2, updated_at = now() WHERE id = $3", [reason, kept, id]);
+      await returnStock(c, id);
+      if (kept > 0) {
+        await c.query("INSERT INTO ledger (entry_date, kind, category, amount, note, method, user_id) VALUES ($1,'income','deposit_kept',$2,$3,'deposit',$4)",
+          [preorder.today(), kept, `${o.voucher_no} · ${o.customer_name}`, req.session.user.id]);
+      }
+      await c.query("INSERT INTO order_events (order_id, status, note, user_id) VALUES ($1,'cancelled',$2,$3)", [id, preorder.CANCEL_REASONS[reason], req.session.user.id]);
+    });
+    res.redirect(url);
+  } catch (e) { if (e.userMsg) return res.redirect(url + '?e=' + encodeURIComponent(e.userMsg)); next(e); }
+});
+
+// Put stock taken by an order back on the shelf (pre-order items only if they were set aside).
+async function returnStock(c, id) {
+  await c.query(
+    `UPDATE products p SET stock_qty = p.stock_qty + i.qty
+       FROM (SELECT product_id, sum(qty)::int AS qty FROM order_items WHERE order_id = $1 AND (NOT preorder OR allocated) GROUP BY product_id) i
+      WHERE i.product_id = p.id AND p.track_stock`, [id]);
+  await c.query('UPDATE order_items SET allocated = FALSE WHERE order_id = $1', [id]);
+}
 
 // Private uploads (payment slips, customer photos) — staff only.
 router.get('/files/:name', (req, res, next) => {
@@ -131,8 +236,8 @@ function textToOptions(text) {
 }
 
 function saveParts(id, p) {
-  return db.query('UPDATE products SET part_no=$1, brand=$2, compatible=$3, condition=$4, warranty=$5 WHERE id=$6',
-    [p.part_no, p.brand, p.compatible, p.condition, p.warranty, id]);
+  return db.query('UPDATE products SET part_no=$1, brand=$2, compatible=$3, condition=$4, warranty=$5, preorder_source=$7 WHERE id=$6',
+    [p.part_no, p.brand, p.compatible, p.condition, p.warranty, id, p.preorder_source]);
 }
 
 router.get('/products', async (req, res, next) => {
@@ -197,6 +302,7 @@ router.post('/products/save', requireOwner, uploadSingle('image'), checkCsrf, as
       track_stock: b.track_stock === 'on',
       stock_qty: Math.max(0, parseInt(b.stock_qty, 10) || 0),
       allow_preorder: b.allow_preorder === 'on',
+      preorder_source: preorder.SOURCES[b.preorder_source] ? b.preorder_source : '',
       color: /^#[0-9a-fA-F]{6}$/.test(b.color || '') ? b.color : null,
       featured: b.featured === 'on',
       active: b.active === 'on',
@@ -252,7 +358,7 @@ router.get('/settings', requireOwner, (req, res) => {
   res.render('admin/settings', { title: 'Settings', fields: settingsLib.FIELDS, saved: req.query.saved === '1' });
 });
 
-router.post('/settings', requireOwner, uploadSingle('promptpay_qr'), checkCsrf, async (req, res, next) => {
+router.post('/settings', requireOwner, uploadSingle('mmqr_qr'), checkCsrf, async (req, res, next) => {
   try {
     const values = {};
     for (const f of settingsLib.FIELDS) {
@@ -260,7 +366,7 @@ router.post('/settings', requireOwner, uploadSingle('promptpay_qr'), checkCsrf, 
       if (f.secret && !req.body[f.key]) continue; // blank = keep the saved token
       values[f.key] = String(req.body[f.key] ?? '').trim().slice(0, 2000);
     }
-    if (req.file) values.promptpay_qr = fileUrl(req.file);
+    if (req.file) values.mmqr_qr = fileUrl(req.file);
     await settingsLib.setMany(values);
     res.redirect('/admin/settings?saved=1');
   } catch (e) { next(e); }
@@ -526,7 +632,7 @@ router.get('/orders/:id/voucher', async (req, res, next) => {
     const o = await db.one('SELECT o.*, u.display_name AS staff FROM orders o LEFT JOIN users u ON u.id = o.created_by WHERE o.id = $1', [Number(req.params.id)]);
     if (!o) return next();
     const items = await db.many('SELECT product_name, options_text, custom_text, qty, unit_price FROM order_items WHERE order_id = $1 ORDER BY id', [o.id]);
-    res.render('voucher', { title: 'Voucher ' + o.voucher_no, o, items, size: req.query.size === '80mm' ? '80mm' : 'a5', customerCopy: false, staffName: o.staff || req.session.user.name });
+    res.render('voucher', { title: 'Voucher ' + o.voucher_no, o, items, size: req.query.size === '80mm' ? '80mm' : 'a5', customerCopy: false, staffName: o.staff || req.session.user.name, pays: await db.many('SELECT * FROM order_payments WHERE order_id = $1 ORDER BY id', [o.id]) });
   } catch (e) { next(e); }
 });
 

@@ -34,6 +34,9 @@ const BRANDS = ['Dell', 'HP', 'Lenovo', 'Asus', 'Acer', 'Apple', 'MSI', 'Toshiba
 const STATUSES = {
   checking: 'Payment pending',
   confirmed: 'Confirmed',
+  deposit: 'Deposit received',
+  ordered: 'Ordered from supplier',
+  arrived: 'Arrived at shop',
   printing: 'Preparing',
   ready: 'Ready (pickup / delivery)',
   shipped: 'Shipped',
@@ -42,8 +45,9 @@ const STATUSES = {
 };
 
 const DELIVERY = { pickup: 'Pick up at shop', th: 'Ship to Thailand', mm: 'Ship in Myanmar' };
-const PAYMENT = { cash: 'Cash', kbzpay: 'KBZPay', wave: 'Wave Pay', bank: 'Bank transfer', promptpay: 'PromptPay (฿)', internal: 'Internal (inter-shop account)' };
-const WEB_PAYMENT = ['kbzpay', 'wave', 'promptpay', 'cash'];
+const PAYMENT = { cash: 'Cash', mmqr: 'MMQR', kbzpay: 'KBZPay', wave: 'Wave Pay', bank: 'Bank transfer', promptpay: 'PromptPay (฿)', internal: 'Internal (inter-shop account)' };
+// Customers transfer only to the shop's one MMQR account. The other methods stay for expenses and supplier payments.
+const WEB_PAYMENT = ['mmqr', 'cash'];
 
 // Other PM units that buy parts from PM Parts (internal sales at cost + margin)
 const INTERNAL_BUYERS = { SC: 'KT WH (SC)', SERVICE: 'Service (repair)', KT: 'PM KT', PL: 'PM Parlyan', SS: 'PM San Sai', TGI: 'PM TGI', YGN36: 'PM 36', SKT: 'PM Seit Kan Tar' };
@@ -54,7 +58,7 @@ function money(n) {
   return Math.round(Number(n)).toLocaleString('en-US') + ' Ks';
 }
 
-// Baht equivalent for customers paying by PromptPay (rate = Kyat per ฿1, from Settings)
+// Baht equivalent for Thai customers (rate = Kyat per ฿1, from Settings)
 function thb(n, rate) {
   if (!(Number(rate) > 0) || n === null || n === undefined) return '';
   return '฿' + Math.ceil(Number(n) / Number(rate)).toLocaleString('en-US');
@@ -67,7 +71,7 @@ function kyat(n) {
 function orderCode() {
   const d = new Date();
   const ymd = d.toISOString().slice(2, 10).replace(/-/g, '');
-  const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
+  const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `PMP-${ymd}-${rand}`;
 }
 
@@ -103,4 +107,7 @@ function partImage(p) {
   return p.image || p.bo_image || CAT_ART[cat] || `/static/img/cat/${cat}.svg`;
 }
 
-module.exports = { SHOPS, INTERNAL_BUYERS, WEB_PAYMENT, partImage, money, thb, baht: money, VOUCHER_SQL, CATEGORIES, CONDITIONS, BRANDS, STATUSES, DELIVERY, PAYMENT, kyat, orderCode, slugify, unitPrice };
+// Steps an ordinary (in-stock) order can have; pre-orders have their own list in lib/preorder.js
+const STOCK_STATUSES = ['checking', 'confirmed', 'printing', 'ready', 'shipped', 'completed', 'cancelled'];
+
+module.exports = { STOCK_STATUSES, SHOPS, INTERNAL_BUYERS, WEB_PAYMENT, partImage, money, thb, baht: money, VOUCHER_SQL, CATEGORIES, CONDITIONS, BRANDS, STATUSES, DELIVERY, PAYMENT, kyat, orderCode, slugify, unitPrice };

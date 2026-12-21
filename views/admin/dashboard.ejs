@@ -5,6 +5,10 @@
   <a class="stat" href="/admin/orders?status=confirmed" style="text-decoration: none"><div class="quiet">To prepare</div><div class="n"><%= (counts.confirmed || 0) %></div></a>
   <a class="stat" href="/admin/orders?status=printing" style="text-decoration: none"><div class="quiet">Preparing</div><div class="n"><%= counts.printing || 0 %></div></a>
   <a class="stat" href="/admin/orders?status=ready" style="text-decoration: none"><div class="quiet">To ship / pick up</div><div class="n"><%= counts.ready || 0 %></div></a>
+  <a class="stat" href="/admin/orders?status=deposit" style="text-decoration: none"><div class="quiet">Pre-orders to order</div><div class="n"><%= preStats.to_order %></div></a>
+  <a class="stat" href="/admin/orders?status=ordered" style="text-decoration: none"><div class="quiet">Pre-orders on the way</div><div class="n"><%= preStats.on_way %></div></a>
+  <% if (preStats.late) { %><a class="stat" href="/admin/orders?view=late" style="text-decoration: none"><div class="quiet">Late pre-orders</div><div class="n" style="color: #B42318"><%= preStats.late %></div></a><% } %>
+  <% if (preStats.refunds) { %><a class="stat" href="/admin/orders?view=refund" style="text-decoration: none"><div class="quiet">Refunds to pay</div><div class="n" style="color: #B42318"><%= preStats.refunds %></div></a><% } %>
   <div class="stat"><div class="quiet">Today · <%= today.n %> orders</div><div class="n"><%= u.money(today.sum) %></div></div>
   <div class="stat"><div class="quiet">This month · <%= month.n %> orders</div><div class="n"><%= u.money(month.sum) %></div></div>
 </div>

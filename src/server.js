@@ -10,6 +10,7 @@ const { csrf, PUBLIC_DIR } = require('./lib/security');
 const settingsLib = require('./lib/settings');
 const util = require('./lib/util');
 const bosync = require('./lib/bosync');
+const preorder = require('./lib/preorder');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -76,6 +77,8 @@ app.use(async (req, res, next) => {
   try {
     res.locals.settings = await settingsLib.getAll();
     res.locals.u = util;
+    res.locals.pre = preorder;
+    res.locals.preRules = preorder.rules(res.locals.settings);
     res.locals.path = req.path;
     res.locals.cartCount = (req.session.cart || []).reduce((n, i) => n + i.qty, 0);
     res.locals.user = req.session.user || null;

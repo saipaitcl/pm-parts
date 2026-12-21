@@ -19,7 +19,7 @@ function checkCsrf(req, res, next) {
 }
 
 // --- Uploads: images only, random names, size limit ---
-// Product images and the PromptPay QR are public; customer photos and payment slips are
+// Product images and the MMQR image are public; customer photos and payment slips are
 // private and only served to logged-in staff.
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, '..', '..', 'uploads');
 const PUBLIC_DIR = path.join(UPLOAD_DIR, 'public');

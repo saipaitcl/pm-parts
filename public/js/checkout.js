@@ -16,8 +16,9 @@
     form.querySelectorAll('[data-pay]').forEach(function (el) { el.hidden = el.dataset.pay.split(' ').indexOf(pay) < 0; });
     document.getElementById('ship').textContent = fmt(ship);
     grand.textContent = fmt(sub + ship);
-    var thb = document.getElementById('thb');
-    if (thb && rate) thb.textContent = '฿' + Math.ceil((sub + ship) / rate).toLocaleString('en-US');
+    var now = document.getElementById('paynow');
+    var due = now ? Number(now.dataset.now) : sub + ship; // pre-order: only the deposit is paid now
+    if (now) document.getElementById('later').textContent = fmt(sub + ship - due);
   }
   form.addEventListener('change', update);
   update();

@@ -11,6 +11,7 @@ async function notifyNewOrder(settings, order, items, baseUrl) {
     `${DELIVERY[order.delivery]} · ${PAYMENT[order.payment]}`,
     ...items.map((i) => `• ${i.product_name} ×${i.qty}${i.preorder ? ' (pre-order)' : ''}`),
     `Total ${money(order.total)}`,
+    ...(order.is_preorder ? [`Pre-order · pay now ${money(order.pay_now)}`] : []),
   ];
   if (baseUrl) lines.push(`${baseUrl}/admin/orders/${order.id}`);
   try {

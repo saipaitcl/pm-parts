@@ -2,13 +2,15 @@
 <p><a href="/admin/orders">← Orders</a></p>
 <div class="page-head" style="margin-top: 8px"><div><h1><%= o.voucher_no || o.code %></h1><p class="quiet" style="margin: 4px 0 0"><%= o.source === 'shop' ? 'Shop sale' : 'Website order' %> · <%= o.code %> · <span class="st st-<%= o.status %>"><%= u.STATUSES[o.status] %></span></p></div>
   <div class="row"><a class="btn btn-orange" href="/admin/orders/<%= o.id %>/voucher" target="_blank" rel="noopener">Print voucher (A5)</a><a class="btn btn-ghost" href="/admin/orders/<%= o.id %>/voucher?size=80mm" target="_blank" rel="noopener">80mm</a></div></div>
+<% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
+<% if (pre.isLate(o)) { %><div class="alert" role="alert" style="margin-bottom: 16px">Late: this pre-order had to arrive by <%= o.due_date %>. Cancel it and give a full refund.</div><% } %>
 <div class="layout">
   <div class="main-col">
     <div class="box"><h2>Parts</h2>
       <% items.forEach(function (i) { %>
         <div class="line">
           <div class="meta">
-            <strong><%= i.product_name %> × <%= i.qty %></strong><% if (i.preorder) { %> <span class="st st-checking">Pre-order</span><% } %>
+            <strong><%= i.product_name %> × <%= i.qty %></strong><% if (i.preorder) { %> <span class="st st-checking">Pre-order</span><% if (i.allocated) { %> <span class="st st-ready">Set aside</span><% } %><% } %>
             <% if (i.options_text) { %><div><%= i.options_text %></div><% } %>
             <% if (i.custom_text) { %><div>Text · “<%= i.custom_text %>”</div><% } %>
             <% if (i.photo) { %><div><a href="<%= i.photo %>" target="_blank" rel="noopener"><img src="<%= i.photo %>" alt="Customer photo" style="width: 120px; border-radius: 8px; margin-top: 6px"></a></div><% } %>
@@ -38,6 +40,23 @@
       <div><button class="btn btn-sm" type="submit">Save cost</button></div>
     </form>
     <% } %>
+    <% if (o.is_preorder) { const cancelled = o.status === 'cancelled'; const amt = cancelled ? m.refundDue : (m.dueNow || m.balance); %>
+    <div class="box"><h2>Pre-order payments</h2>
+      <div class="sum"><span>Pay at order (<%= Number(o.deposit_pct) %>% deposit = <%= u.money(o.deposit) %>)</span><span class="num"><%= u.money(o.pay_now) %></span></div>
+      <% pays.forEach(function (x) { %><div class="sum"><span><%= x.kind === 'refund' ? 'Refund' : 'Received' %> · <%= x.pay_date %> · <%= u.PAYMENT[x.method] %><%= x.display_name ? ' · ' + x.display_name : '' %></span><span class="num"><%= x.kind === 'refund' ? '− ' : '' %><%= u.money(x.amount) %></span></div><% }) %>
+      <% if (Number(o.deposit_kept) > 0) { %><div class="sum"><span>Deposit kept</span><span class="num"><%= u.money(o.deposit_kept) %></span></div><% } %>
+      <div class="sum total"><span><%= cancelled ? 'Refund to pay' : 'Balance' %></span><span class="price"><%= u.money(cancelled ? m.refundDue : m.balance) %></span></div>
+      <% if (amt > 0) { %>
+      <form method="post" action="/admin/orders/<%= o.id %>/pay" class="form-grid">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="kind" value="<%= cancelled ? 'refund' : 'payment' %>"><input type="hidden" name="seen" value="<%= m.paid - m.refunded %>">
+        <div class="field"><label for="amount">Amount (Ks)</label><input class="input" id="amount" name="amount" type="number" min="1" step="1" required value="<%= amt %>"></div>
+        <div class="field"><label for="method">Method</label><select id="method" name="method"><% Object.entries(u.PAYMENT).filter(([k]) => k !== 'internal').forEach(function ([k, v]) { %><option value="<%= k %>" <%= o.payment === k ? 'selected' : '' %>><%= v %></option><% }) %></select></div>
+        <div class="field" style="justify-content: flex-end"><button class="btn btn-orange" type="submit"><%= cancelled ? 'Refund sent' : m.dueNow > 0 ? 'Deposit received' : 'Balance received' %></button></div>
+      </form>
+      <p class="quiet" style="margin: 0"><%= cancelled ? 'Send the money first, then record it here.' : m.dueNow > 0 ? 'Check the slip first. The ' + o.max_days + '-day limit starts when you record the deposit.' : 'Record it when the customer pays the rest.' %></p>
+      <% } %>
+    </div>
+    <% } %>
     <div class="box"><h2>Payment slip</h2>
       <% if (o.slip) { %><a href="<%= o.slip %>" target="_blank" rel="noopener"><img class="slip" src="<%= o.slip %>" alt="Payment slip"></a><% } else { %><p class="quiet" style="margin: 0">No slip (<%= u.PAYMENT[o.payment] %>)</p><% } %>
     </div>
@@ -52,14 +71,25 @@
     <form class="box" method="post" action="/admin/orders/<%= o.id %>/status">
       <h2>Change status</h2>
       <input type="hidden" name="_csrf" value="<%= csrf %>">
-      <div class="field"><label for="status">Status</label><select id="status" name="status"><% Object.entries(u.STATUSES).forEach(function ([k, v]) { %><option value="<%= k %>" <%= o.status === k ? 'selected' : '' %>><%= v %></option><% }) %></select></div>
+      <div class="field"><label for="status">Status</label><select id="status" name="status"><% (o.is_preorder ? pre.STEPS.filter(k => k === o.status || (k !== 'checking' && k !== 'deposit')).concat(o.status === 'cancelled' ? ['cancelled'] : []) : u.STOCK_STATUSES).forEach(function (k) { %><option value="<%= k %>" <%= o.status === k ? 'selected' : '' %>><%= u.STATUSES[k] %></option><% }) %></select></div>
       <div class="field"><label for="note">Staff note</label><textarea id="note" name="note" rows="3"><%= o.staff_note %></textarea></div>
+      <div class="field"><label for="public_note">Message to customer (shown on the tracking page)</label><textarea id="public_note" name="public_note" rows="2" maxlength="500" placeholder="Courier and parcel number, etc."><%= o.public_note %></textarea></div>
       <button class="btn btn-orange" type="submit">Save</button>
-      <p class="quiet" style="margin: 0">Cancelling returns the stock</p>
+      <% if (!o.is_preorder) { %><p class="quiet" style="margin: 0">Cancelling returns the stock</p><% } %>
     </form>
+    <% if (o.is_preorder && !['cancelled', 'completed'].includes(o.status)) { %>
+    <form class="box" method="post" action="/admin/orders/<%= o.id %>/cancel" data-confirm="Cancel this pre-order? It cannot be opened again.">
+      <h2>Cancel pre-order</h2>
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="field"><label for="reason">Reason</label><select id="reason" name="reason" required><option value="">—</option><% Object.entries(pre.CANCEL_REASONS).forEach(function ([k, v]) { %><option value="<%= k %>"><%= v %></option><% }) %></select></div>
+      <button class="btn btn-ghost" type="submit">Cancel pre-order</button>
+    </form>
+    <% } %>
+    <% if (o.source === 'web') { %><div class="box"><h2>Tracking QR</h2><img src="/order/<%= o.code %>/qr.png" width="150" height="150" alt="Tracking QR"><a href="/order/<%= o.code %>" target="_blank" rel="noopener">Open tracking page</a></div><% } %>
     <div class="box"><h2>History</h2>
       <% events.forEach(function (e) { %><div class="quiet"><%= new Date(e.created_at).toLocaleString('en-GB', { timeZone: 'Asia/Yangon' }) %> · <strong><%= u.STATUSES[e.status] || e.status %></strong><%= e.display_name ? ' · ' + e.display_name : '' %><%= e.note ? ' · ' + e.note : '' %></div><% }) %>
     </div>
   </aside>
 </div>
+<script src="/static/js/admin.js"></script>
 <%- include('../partials/admin_bottom') %>

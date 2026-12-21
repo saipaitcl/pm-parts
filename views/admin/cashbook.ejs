@@ -56,6 +56,7 @@
   <thead><tr><th>Type</th><th>Detail</th><th>Method</th><th class="num">In</th><th class="num">Out</th></tr></thead>
   <tbody>
   <% sales.forEach(function (s) { %><tr><td>Sale</td><td><%= s.n %> Voucher</td><td><%= PAYMENT[s.payment] || s.payment %></td><td class="num"><%= u.money(s.amount) %></td><td></td></tr><% }) %>
+  <% prePays.forEach(function (x) { %><tr><td><%= x.kind === 'refund' ? 'Pre-order refund' : 'Pre-order payment' %></td><td><a href="/admin/orders/<%= x.oid %>"><%= x.voucher_no %></a></td><td><%= PAYMENT[x.method] || x.method %></td><td class="num"><%= x.kind === 'refund' ? '' : u.money(x.amount) %></td><td class="num"><%= x.kind === 'refund' ? u.money(x.amount) : '' %></td></tr><% }) %>
   <% ledger.forEach(function (l) { %><tr><td><%= l.kind === 'income' ? 'Revenue' : 'Expenses' %></td><td><%= LC[l.kind][l.category] || l.category %><%= l.note ? ' · ' + l.note : '' %> <span class="quiet">· <%= l.display_name || '' %></span></td><td><%= PAYMENT[l.method] || l.method %></td>
     <td class="num"><%= l.kind === 'income' ? u.money(l.amount) : '' %></td><td class="num"><%= l.kind === 'expense' ? u.money(l.amount) : '' %></td></tr><% }) %>
   <% pays.forEach(function (p) { %><tr><td>Purchase payment</td><td><%= p.no %> · <%= p.supplier %></td><td><%= PAYMENT[p.method] || p.method %></td><td></td><td class="num"><%= u.money(p.amount) %></td></tr><% }) %>

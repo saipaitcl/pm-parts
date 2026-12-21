@@ -7,6 +7,7 @@ const LEDGER_CATEGORIES = {
   income: {
     offline_sale: 'Shop / B2B sales (off website)',
     other_income: 'Other income',
+    deposit_kept: 'Pre-order deposit kept (customer cancelled)',
   },
   expense: {
     rent: 'Shop rent',

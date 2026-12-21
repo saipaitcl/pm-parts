@@ -1,0 +1,15 @@
+<%- include('partials/head') %><%- include('partials/header') %>
+<div class="wrap" style="padding-bottom: 56px">
+  <div class="page-head"><div><h1>Pre-order</h1><p class="muted" style="margin: 6px 0 0">Parts we order for you from Thailand or China</p></div></div>
+  <div class="pre-facts">
+    <div class="box"><strong><%= preRules.pct %>%</strong><span>deposit when you order</span></div>
+    <div class="box"><strong>1–2 weeks</strong><span>to arrive, <%= preRules.days %> days at most</span></div>
+    <div class="box"><strong>Full refund</strong><span>if it takes longer</span></div>
+  </div>
+  <section class="box" id="terms"><h2>Pre-order terms · <span lang="my">စည်းမျဉ်းများ</span></h2><%- include('partials/terms') %><%- include('partials/paynote') %></section>
+  <h2 style="margin: 32px 0 14px">Parts you can pre-order</h2>
+  <% if (products.length) { %><div class="sgrid"><% products.forEach(function (p) { %><%- include('partials/pcard', { p }) %><% }) %></div>
+  <% } else { %><div class="box"><p style="margin: 0">No pre-order parts are listed right now. Tell us your laptop model and the part you need, and we will check it for you.</p>
+    <% if (settings.shop_phone) { %><a class="btn" style="align-self: flex-start" href="tel:<%= settings.shop_phone.replace(/\s/g,'') %>">Call · <%= settings.shop_phone %></a><% } %></div><% } %>
+</div>
+<%- include('partials/footer') %>

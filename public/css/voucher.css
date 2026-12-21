@@ -48,3 +48,6 @@ body { margin: 0; background: #ECEAE5; color: #16191D; font-family: 'Noto Sans M
   .size-a5 { } 
 }
 @page { margin: 0; }
+.v-qr { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 12px; font-size: 9pt; text-align: left; }
+.v-qr img { width: 26mm; height: 26mm; }
+.v-terms { margin: 12px 0 0; font-size: 7.5pt; line-height: 1.5; white-space: pre-line; border-top: 1px dashed #C9C6C0; padding-top: 8px; }

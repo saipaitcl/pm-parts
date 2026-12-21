@@ -18,9 +18,13 @@ const n = (v) => Number(v || 0);
 async function day(d) {
   const sales = await db.many(
     `SELECT o.payment, count(*)::int AS n, sum(o.total) AS amount FROM orders o
-      WHERE o.status = ANY($2) AND ${ODATE} = $1 GROUP BY o.payment`, [d, report.REVENUE_STATUSES]);
+      WHERE o.status = ANY($2) AND NOT o.is_preorder AND ${ODATE} = $1 GROUP BY o.payment`, [d, report.REVENUE_STATUSES]);
+  // Pre-orders are paid in parts: count each payment on the day it was received or refunded.
+  const prePays = await db.many(
+    `SELECT x.*, o.id AS oid, o.voucher_no FROM order_payments x JOIN orders o ON o.id = x.order_id WHERE x.pay_date = $1 ORDER BY x.id`, [d]);
+  // A kept deposit is profit, not new money: it was already counted when it was paid.
   const ledger = await db.many(
-    `SELECT l.*, u.display_name FROM ledger l LEFT JOIN users u ON u.id = l.user_id WHERE l.entry_date = $1 ORDER BY l.id`, [d]);
+    `SELECT l.*, u.display_name FROM ledger l LEFT JOIN users u ON u.id = l.user_id WHERE l.entry_date = $1 AND l.method <> 'deposit' ORDER BY l.id`, [d]);
   const pays = await db.many(
     `SELECT x.*, p.no, s.name AS supplier FROM purchase_payments x JOIN purchases p ON p.id = x.purchase_id
        LEFT JOIN suppliers s ON s.id = p.supplier_id WHERE x.pay_date = $1 ORDER BY x.id`, [d]);
@@ -31,12 +35,13 @@ async function day(d) {
   const m = {};
   const add = (k, col, v) => { m[k] = m[k] || { in: 0, out: 0 }; m[k][col] += n(v); };
   sales.forEach((s) => add(s.payment, 'in', s.amount));
+  prePays.forEach((x) => add(x.method, x.kind === 'refund' ? 'out' : 'in', x.amount));
   ledger.forEach((l) => add(l.method || 'cash', l.kind === 'income' ? 'in' : 'out', l.amount));
   pays.forEach((p) => add(p.method, 'out', p.amount));
   const cash = m.cash || { in: 0, out: 0 };
   const opening = prev ? n(prev.counted) : 0;
   const expected = opening + cash.in - cash.out;
-  return { d, sales, ledger, pays, prev, saved, byMethod: m, opening, expected };
+  return { d, sales, prePays, ledger, pays, prev, saved, byMethod: m, opening, expected };
 }
 
 router.get('/', async (req, res, next) => {

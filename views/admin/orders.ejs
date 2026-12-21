@@ -3,13 +3,15 @@
   <h1>Orders</h1>
   <a class="btn btn-orange btn-sm" href="/admin/sales/new">+ New voucher</a>
   <form class="search" method="get" action="/admin/orders">
+    <% if (view) { %><input type="hidden" name="view" value="<%= view %>"><% } %>
     <% if (status) { %><input type="hidden" name="status" value="<%= status %>"><% } %>
     <label for="q" class="sr-only">Search</label><input id="q" name="q" value="<%= q %>" placeholder="Voucher / Order / Name / Phone">
     <button class="btn btn-sm" type="submit">Search</button>
   </form>
 </div>
 <nav class="tabs" aria-label="Status">
-  <a href="/admin/orders" class="<%= !status ? 'on' : '' %>">All</a>
+  <a href="/admin/orders" class="<%= !status && !view ? 'on' : '' %>">All</a>
+  <% [['pre', 'Pre-orders'], ['late', 'Late pre-orders'], ['refund', 'Refunds to pay']].forEach(function ([k, v]) { %><a href="/admin/orders?view=<%= k %>" class="<%= view === k ? 'on' : '' %>"><%= v %></a><% }) %>
   <% Object.entries(u.STATUSES).forEach(function ([k, v]) { %><a href="/admin/orders?status=<%= k %>" class="<%= status === k ? 'on' : '' %>"><%= v %></a><% }) %>
 </nav>
 <%- include('_orders_table', { orders }) %>

@@ -14,7 +14,8 @@
             <% if (l.label) { %><div><%= l.label %></div><% } %>
             <% if (l.text) { %><div>Text · “<%= l.text %>”</div><% } %>
             <% if (l.photo) { %><div>Photo uploaded ✓</div><% } %>
-            <% if (l.preorder) { %><div style="color: var(--warn)">Pre-order — not enough stock, will be ordered</div><% } %>
+            <% if (l.preorder) { %><div style="color: var(--warn)">Pre-order — <%= pre.SOURCES[l.p.preorder_source] ? 'from ' + pre.SOURCES[l.p.preorder_source] + ', ' : '' %>1–2 weeks, <%= preRules.pct %>% deposit<% if (l.p.stock_qty > 0) { %> (only <%= l.p.stock_qty %> in stock)<% } %></div><% } %>
+            <% if (l.noStock) { %><div style="color: #9B1C1C; font-weight: 700"><%= l.p.stock_qty > 0 ? 'Only ' + l.p.stock_qty + ' in stock — please lower the quantity' : 'Out of stock — please remove it' %></div><% } %>
             <div class="num" style="color: var(--ink); font-size: 15px"><%= u.money(l.unit) %> × <%= l.qty %></div>
           </div>
           <form method="post" action="/cart/update" class="inline-form">
@@ -30,8 +31,10 @@
     <aside class="side-col"><div class="box">
       <h2>Summary</h2>
       <div class="sum total"><span>Subtotal</span><span class="price"><%= u.money(subtotal) %></span></div>
+      <% if (due.isPre) { %><div class="sum"><span>Pay now (<%= preRules.pct %>% deposit<%= subtotal > preSubtotal ? ' + in-stock items' : '' %>)</span><span class="num"><strong><%= u.money(due.payNow) %></strong></span></div>
+      <a class="quiet" href="/preorder#terms">Pre-order terms</a><% } %>
       <p class="quiet" style="margin: 0">Shipping is calculated at checkout</p>
-      <a class="btn btn-orange btn-block" href="/checkout">Checkout</a>
+      <% if (blocked) { %><div class="alert">Some items are not in stock. Please change them before checkout.</div><% } else { %><a class="btn btn-orange btn-block" href="/checkout">Checkout</a><% } %>
       <a class="btn btn-ghost btn-block" href="/catalog">Continue shopping</a>
     </div></aside>
   </div>

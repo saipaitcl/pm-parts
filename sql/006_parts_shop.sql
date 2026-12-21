@@ -15,7 +15,7 @@ END $$;
 
 -- Payment methods used by the shop
 ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_payment_check;
-ALTER TABLE orders ADD CONSTRAINT orders_payment_check CHECK (payment IN ('promptpay', 'kbzpay', 'wave', 'cash', 'bank', 'internal'));
+ALTER TABLE orders ADD CONSTRAINT orders_payment_check CHECK (payment IN ('promptpay', 'kbzpay', 'wave', 'cash', 'bank', 'internal', 'mmqr'));
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS buyer_shop TEXT;   -- internal sale: SC, KT, PL, SS, TGI, YGN36, SKT, SERVICE
 ALTER TABLE ledger ADD COLUMN IF NOT EXISTS method TEXT NOT NULL DEFAULT 'cash';
 

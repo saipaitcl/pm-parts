@@ -30,7 +30,7 @@ router.get('/summary', async (req, res, next) => {
               count(*) FILTER (WHERE stock_qty > 0 AND cost_price IS NULL)::int AS no_cost
          FROM products WHERE track_stock`);
     const low = await db.many("SELECT name, stock_qty FROM products WHERE active AND track_stock AND stock_qty BETWEEN 0 AND 1 AND cost_price IS NOT NULL ORDER BY stock_qty, name LIMIT 20");
-    const pending = await db.many("SELECT status, count(*)::int AS n FROM orders WHERE status IN ('checking','confirmed','printing','ready') GROUP BY status");
+    const pending = await db.many("SELECT status, count(*)::int AS n FROM orders WHERE status IN ('checking','confirmed','deposit','ordered','arrived','printing','ready') GROUP BY status");
     const owed = await db.one(
       `SELECT COALESCE(sum(p.total - COALESCE(x.paid, 0)), 0) AS owed FROM purchases p
          LEFT JOIN (SELECT purchase_id, sum(amount) AS paid FROM purchase_payments GROUP BY 1) x ON x.purchase_id = p.id`);

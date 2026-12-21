@@ -2,8 +2,9 @@
 <div class="wrap">
   <form class="box center-box" action="/track" method="get">
     <h1 style="font-size: 28px">Order Tracking</h1>
+    <p class="muted" style="margin: 0">Scan the QR code on your order or voucher with your phone camera, or type the order number.</p>
     <% if (notFound) { %><div class="alert" role="alert">Order <%= code %> not found</div><% } %>
-    <div class="field" style="width: 100%"><label for="code">Order number</label><input class="input" id="code" name="code" placeholder="PMP-261216-AB12" required></div>
+    <div class="field" style="width: 100%"><label for="code">Order number</label><input class="input" id="code" name="code" placeholder="PMP-261221-AB12CD" autocapitalize="characters" autocomplete="off" required></div>
     <button class="btn btn-orange" type="submit">Track</button>
   </form>
 </div>

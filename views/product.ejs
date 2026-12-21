@@ -12,7 +12,7 @@
     </div>
     <div class="pd-info">
       <div style="display: flex; flex-direction: column; gap: 10px">
-        <% if (p.track_stock) { %><span class="pill" style="<%= p.stock_qty > 0 ? 'background: var(--ok-bg); color: var(--ok)' : '' %>"><%= p.stock_qty > 0 ? 'In stock' : (p.allow_preorder ? 'Pre-order' : 'Out of stock') %></span><% } %>
+        <% if (p.track_stock) { %><span class="pill" style="<%= p.stock_qty > 0 ? 'background: var(--ok-bg); color: var(--ok)' : '' %>"><%= p.stock_qty > 0 ? 'In stock' : (p.allow_preorder ? 'Pre-order' + (pre.SOURCES[p.preorder_source] ? ' from ' + pre.SOURCES[p.preorder_source] : '') : 'Out of stock') %></span><% } %>
         <h1><%= p.name %></h1>
         <table class="specs">
           <% if (p.brand) { %><tr><th>Brand</th><td><%= p.brand %></td></tr><% } %>
@@ -23,7 +23,7 @@
         </table>
         <% if (p.description) { %><p class="muted" style="margin: 0; font-size: 16px; white-space: pre-line"><%= p.description %></p><% } %>
         <div class="price" id="price" data-base="<%= p.base_price === null ? '' : p.base_price %>"><%= p.base_price === null ? 'Ask for price' : u.money(p.base_price) %></div>
-        <% if (p.base_price !== null && u.thb(p.base_price, settings.mmk_rate)) { %><div class="quiet">≈ <%= u.thb(p.base_price, settings.mmk_rate) %> (PromptPay)</div><% } %>
+        <% if (p.base_price !== null && u.thb(p.base_price, settings.mmk_rate)) { %><div class="quiet">≈ <%= u.thb(p.base_price, settings.mmk_rate) %></div><% } %>
       </div>
       <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
 
@@ -46,18 +46,22 @@
           <div class="field"><label for="text">Custom text <span class="quiet" style="font-weight: 400">· <%= p.text_max %> characters max</span></label>
           <input class="input" id="text" name="text" maxlength="<%= p.text_max %>" placeholder="e.g. Happy Birthday Mya"></div>
         <% } %>
+        <% if (pre.isPreorder(p)) { %><div class="info">
+          <div><strong>Pre-order · <%= preRules.pct %>% deposit · arrives in 1–2 weeks</strong></div>
+          <div lang="my">စရံငွေ <%= preRules.pct %>% ကြိုပေးရပါမည်။ <%= preRules.days %> ရက်ထက် ကြာပါက ငွေအပြည့် ပြန်အမ်းပါမည်။ Customer မှ ပယ်ဖျက်ပါက စရံငွေ ပြန်မအမ်းပါ။</div>
+          <div><a href="/preorder#terms">Read all pre-order terms</a></div></div><% } %>
         <div class="row" style="align-items: center; gap: 16px">
           <div class="qty" role="group" aria-label="Quantity">
             <button type="button" data-step="-1" aria-label="Decrease">−</button>
             <input type="number" name="qty" id="qty" value="1" min="1" max="50" aria-label="Quantity">
             <button type="button" data-step="1" aria-label="Increase">+</button>
           </div>
-          <button class="btn btn-orange" type="submit" style="flex: 1 1 220px; min-height: 52px">Add to Cart · <span id="total"><%= u.money(p.base_price) %></span></button>
+          <button class="btn btn-orange" type="submit" style="flex: 1 1 220px; min-height: 52px"><%= pre.isPreorder(p) ? 'Pre-order' : 'Add to Cart' %> · <span id="total"><%= u.money(p.base_price) %></span></button>
         </div>
       </form>
       <% } else { %>
         <div class="box">
-          <h2>Ask for price</h2>
+          <h2><%= p.base_price !== null && p.kind !== 'quote' ? 'Out of stock' : 'Ask for price' %></h2>
           <p class="muted" style="margin: 0">Send us your laptop model and the name of this part to ask about price and stock.</p>
           <% if (settings.shop_phone) { %><a class="btn" href="tel:<%= settings.shop_phone.replace(/\s/g,'') %>">Call · <%= settings.shop_phone %></a><% } %>
           <% (settings.contact_links || '').split('\n').map(s => s.trim()).filter(s => /^https?:\/\//.test(s)).forEach(function (l) { %>

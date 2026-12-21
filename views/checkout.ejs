@@ -1,11 +1,12 @@
 <%- include('partials/head') %><%- include('partials/header') %>
-<% const f = form || {}; const del = f.delivery || 'pickup'; const pay = f.payment || 'promptpay';
+<% const f = form || {}; const del = f.delivery || 'pickup'; const pay = f.payment || 'mmqr';
    const ship = { pickup: 0, th: Number(settings.ship_th || 0), mm: Number(settings.ship_mm || 0) }; %>
 <div class="wrap">
   <div class="page-head"><h1>Checkout</h1></div>
   <% if (error) { %><div class="alert" role="alert" style="margin-bottom: 20px"><%= error %></div><% } %>
   <form class="layout" method="post" action="/checkout" enctype="multipart/form-data" id="checkout">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="shown_now" value="<%= due.payNow %>"><input type="hidden" name="shown_sub" value="<%= subtotal %>">
     <div class="main-col">
       <section class="box"><h2>Contact</h2>
         <div class="row" style="gap: 14px">
@@ -22,19 +23,22 @@
         <div class="field" id="addr-box"><label for="address">Delivery address</label><textarea id="address" name="address" rows="3" maxlength="500" placeholder="House no., street, city, phone"><%= f.address || '' %></textarea></div>
       </section>
       <section class="box"><h2>Payment</h2>
+        <% if (due.isPre) { %><div class="info">Pay <strong><%= u.money(due.payNow) %></strong> now. The balance and shipping are paid after the pre-order items arrive.</div><% } %>
         <div class="radio-grid" role="radiogroup" aria-label="Payment">
           <% u.WEB_PAYMENT.map(k => [k, u.PAYMENT[k]]).forEach(function ([k, v]) { %>
-            <label class="choice"><input type="radio" name="payment" value="<%= k %>" <%= pay === k ? 'checked' : '' %>><span><strong><%= v %></strong><small><%= k === 'promptpay' ? '฿ · QR (Thailand)' : k === 'cash' ? 'for pickup' : 'Ks' %></small></span></label>
+            <label class="choice"><input type="radio" name="payment" value="<%= k %>" <%= pay === k ? 'checked' : '' %>><span><strong><%= v %></strong><small><%= k === 'mmqr' ? settings.mmqr_name : k === 'cash' ? (due.isPre ? 'pay the deposit at the shop' : 'for pickup') : 'Ks' %></small></span></label>
           <% }) %>
         </div>
         <div id="pay-box" class="payinfo">
-          <div data-pay="promptpay"><% if (settings.promptpay_qr) { %><img src="<%= settings.promptpay_qr %>" alt="PromptPay QR"><% } %><div class="quiet"><%= settings.promptpay_name %></div></div>
-          <div data-pay="kbzpay" class="quiet">KBZPay · <%= settings.kbzpay_info || '—' %></div>
-          <div data-pay="wave" class="quiet">Wave Pay · <%= settings.wave_info || '—' %></div>
-          <% if (Number(settings.mmk_rate) > 0) { %><div class="quiet" data-pay="promptpay">THB · <span id="thb"><%= u.thb(subtotal + ship[del], settings.mmk_rate) %></span> (฿1 = <%= settings.mmk_rate %> Ks)</div><% } %>
+          <div data-pay="mmqr" style="flex: 1 1 100%"><%- include('partials/paynote') %></div>
+          <div data-pay="mmqr"><% if (settings.mmqr_qr) { %><img class="mmqr" src="<%= settings.mmqr_qr %>" alt="MMQR — <%= settings.mmqr_name %>"><div class="quiet" style="text-align: center"><strong><%= settings.mmqr_name %></strong></div><% } else { %><div class="alert">The MMQR is not on the website yet. Please ask the shop for it<%= settings.shop_phone ? ' · ' + settings.shop_phone : '' %>.</div><% } %></div>
           <label class="upload" id="slip-box" style="flex: 1 1 260px"><span><strong>Upload payment slip</strong><br><span class="quiet">Screenshot / photo · staff will verify</span></span><input type="file" name="slip" accept="image/jpeg,image/png,image/webp"></label>
         </div>
       </section>
+      <% if (due.isPre) { %><section class="box"><h2>Pre-order terms · <span lang="my">စည်းမျဉ်းများ</span></h2>
+        <%- include('partials/terms') %>
+        <label class="agree"><input type="checkbox" name="agree" required><span><span lang="my">အထက်ပါ စည်းမျဉ်းများကို ဖတ်ပြီး လိုက်နာရန် သဘောတူပါသည်</span><small>I have read and agree to these terms</small></span></label>
+      </section><% } %>
       <section class="box"><h2><label for="note">Note</label></h2><textarea id="note" name="note" rows="3" maxlength="500" placeholder="Preferred date, packing, etc."><%= f.note || '' %></textarea></section>
     </div>
     <aside class="side-col"><div class="box">
@@ -45,10 +49,12 @@
       <div style="height: 1px; background: var(--line)"></div>
       <div class="sum"><span>Shipping</span><span class="num" id="ship"><%= u.money(ship[del]) %></span></div>
       <div class="sum total"><span>Total</span><span class="price" id="grand" data-sub="<%= subtotal %>" data-rate="<%= Number(settings.mmk_rate) || 0 %>"><%= u.money(subtotal + ship[del]) %></span></div>
+      <% if (due.isPre) { %><div class="sum total"><span>Pay now</span><span class="price" id="paynow" data-now="<%= due.payNow %>"><%= u.money(due.payNow) %></span></div>
+      <div class="sum"><span>Balance on arrival</span><span class="num" id="later"><%= u.money(subtotal + ship[del] - due.payNow) %></span></div><% } %>
       <button class="btn btn-orange btn-block" type="submit" style="min-height: 54px">Place Order</button>
       <p class="quiet" style="margin: 0; text-align: center">After you place the order, our staff will check your slip and contact you</p>
     </div></aside>
   </form>
 </div>
-<script src="/static/js/checkout.js"></script>
+<script src="/static/js/checkout.js?v=2"></script>
 <%- include('partials/footer') %>

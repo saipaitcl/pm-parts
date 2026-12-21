@@ -3,6 +3,7 @@
 // sales use as cost (Profit & Loss) and internal sales use as the base for cost + margin.
 const express = require('express');
 const db = require('../db');
+const preorder = require('../lib/preorder');
 const { checkCsrf, requireLogin, requireOwner } = require('../lib/security');
 const { PAYMENT } = require('../lib/util');
 
@@ -12,7 +13,7 @@ router.use(requireLogin, requireOwner);
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Yangon' });
 const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
-const PAY_METHODS = { cash: PAYMENT.cash, kbzpay: PAYMENT.kbzpay, wave: PAYMENT.wave, bank: PAYMENT.bank, internal: 'Internal (SC account)' };
+const PAY_METHODS = { cash: PAYMENT.cash, mmqr: PAYMENT.mmqr, kbzpay: PAYMENT.kbzpay, wave: PAYMENT.wave, bank: PAYMENT.bank, internal: 'Internal (SC account)' };
 
 router.get('/', async (req, res, next) => {
   try {
@@ -80,6 +81,7 @@ router.post('/', checkCsrf, async (req, res, next) => {
           [p.id, prod.id, prod.name, l.qty, l.cost]);
         await c.query("INSERT INTO stock_moves (product_id, delta, reason, ref, user_id) VALUES ($1,$2,'purchase',$3,$4)",
           [prod.id, l.qty, no, req.session.user.id]);
+        await preorder.allocateWaiting(c, prod.id, no, req.session.user.id);
       }
       if (pay > 0) {
         await c.query('INSERT INTO purchase_payments (purchase_id, pay_date, amount, method, user_id) VALUES ($1,$2,$3,$4,$5)',
