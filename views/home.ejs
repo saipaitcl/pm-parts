@@ -26,8 +26,8 @@
 
 <section class="cats">
   <div class="cats-head"><h2>Shop by Category</h2><a href="/catalog">View all ›</a></div>
-  <div class="cg">
-    <% [
+  <% /* only categories that have parts to show; a card comes back by itself when stock is added */
+    const cards = [
       ['keyboard', 'Keyboard', 'cat=keyboard'],
       ['battery', 'Battery', 'cat=battery'],
       ['fan', 'Fan', 'cat=fan'],
@@ -40,14 +40,17 @@
       ['body', 'Palmrest / Touchpad', 'cat=body'],
       ['hinge', 'Hinges', 'cat=body&q=hinge'],
       ['speaker', 'Speakers', 'q=speaker'],
-    ].forEach(function (c) { %><a class="cg-card" href="/catalog?<%= c[2] %>">
+    ].filter(function (c) { return counts[c[0]] > 0; });
+    const more = [['gpu', 'Graphics Card'], ['psu', 'Power Supply'], ['casing', 'PC Case / Fan'], ['ups', 'UPS'], ['board', 'Board / Port'], ['other', 'Accessories']].filter(function (c) { return counts[c[0]] > 0; }); %>
+  <div class="cg<%= cards.length < 6 ? ' few' : '' %>">
+    <% cards.forEach(function (c) { %><a class="cg-card" href="/catalog?<%= c[2] %>">
       <span class="cg-pic"><img src="/static/img/cat/<%= c[0] %>.webp?v=4" alt="" width="584" height="584"></span>
       <span class="cg-txt"><b><%= c[1] %></b><span>Shop now ›</span></span>
     </a><% }) %>
   </div>
-  <div class="cg-more">
-    <% [['gpu', 'Graphics Card'], ['psu', 'Power Supply'], ['casing', 'PC Case / Fan'], ['ups', 'UPS'], ['board', 'Board / Port'], ['other', 'Accessories']].forEach(function (c) { %><a href="/catalog?cat=<%= c[0] %>"><img src="/static/img/cat/<%= c[0] %>.svg" alt="" width="28" height="28"><%= c[1] %></a><% }) %>
-  </div>
+  <% if (more.length) { %><div class="cg-more">
+    <% more.forEach(function (c) { %><a href="/catalog?cat=<%= c[0] %>"><img src="/static/img/cat/<%= c[0] %>.svg" alt="" width="28" height="28"><%= c[1] %></a><% }) %>
+  </div><% } %>
 </section>
 
 <% if (featured.length) { %>

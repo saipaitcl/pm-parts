@@ -20,6 +20,11 @@ router.get('/', async (req, res, next) => {
   try {
     const featured = await db.many('SELECT * FROM products WHERE active AND featured AND (stock_qty > 0 OR NOT track_stock OR allow_preorder) ORDER BY sort, id LIMIT 8');
     const counts = Object.fromEntries((await db.many('SELECT category, count(*)::int AS n FROM products WHERE active AND (stock_qty > 0 OR NOT track_stock OR allow_preorder) GROUP BY category')).map((r) => [r.category, r.n]));
+    // The Hinges and Speakers cards open a search, not a whole category
+    for (const [key, q, cat] of [['hinge', 'hinge', 'body'], ['speaker', 'speaker', '']]) {
+      const { where, params } = partSearch(q, cat, true);
+      counts[key] = (await db.one(`SELECT count(*)::int AS n FROM products ${where}`, params)).n;
+    }
     res.render('home', { title: 'PM Parts — Laptop Parts | PM Computer', featured, counts });
   } catch (e) { next(e); }
 });
