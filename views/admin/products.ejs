@@ -9,8 +9,8 @@
   <thead><tr><th>Item</th><th>Category</th><th>Price</th><% if (user.role === 'owner') { %><th>Cost</th><% } %><th>Stock</th><th>Status</th><% if (user.role === 'owner') { %><th></th><% } %></tr></thead>
   <tbody>
   <% products.forEach(function (p) { %>
-    <tr>
-      <td><strong><%= p.name %></strong><br><span class="quiet"><%= [p.brand, p.part_no && 'P/N ' + p.part_no, u.CONDITIONS[p.condition]].filter(Boolean).join(' · ') %></span></td>
+    <tr id="p<%= p.id %>">
+      <td><strong><%= p.name %></strong><br><span class="quiet"><%= [p.brand, p.part_no && 'P/N ' + p.part_no, u.CONDITIONS[p.condition]].filter(Boolean).join(' · ') %></span><div style="margin-top: 8px"><% if (p.image) { %><img src="<%= p.image %>" alt="" loading="lazy" width="56" height="56" style="object-fit: cover; border-radius: 8px; vertical-align: middle; margin-right: 8px"><% } %><a class="btn btn-sm btn-ghost" href="/admin/products/<%= p.id %>/photo?<%= new URLSearchParams({ cat, q }) %>"><%= p.image ? 'Change photo' : 'Add photo' %></a></div></td>
       <td><%= u.CATEGORIES[p.category] %><br><span class="quiet"><%= p.kind === 'quote' ? 'Ask price' : 'Online' %></span></td>
       <td class="num"><%= p.base_price === null ? '—' : u.money(p.base_price) %></td>
       <% if (user.role === 'owner') { %><td class="num"><%= p.cost_price === null ? '—' : u.money(p.cost_price) %></td><% } %>

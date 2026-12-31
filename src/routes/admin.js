@@ -280,6 +280,28 @@ router.get('/products/:id', requireOwner, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// Part photo only: staff may add or replace it, everything else on a part stays owner-only.
+router.get('/products/:id/photo', async (req, res, next) => {
+  try {
+    const p = await db.one('SELECT id, name, category, part_no, image, bo_image FROM products WHERE id = $1', [Number(req.params.id) || 0]);
+    if (!p) return next();
+    res.render('admin/product_photo', { title: 'Part photo', p, cat: String(req.query.cat || ''), q: String(req.query.q || ''), error: '' });
+  } catch (e) { next(e); }
+});
+
+router.post('/products/:id/photo', uploadSingle('image'), checkCsrf, async (req, res, next) => {
+  try {
+    const p = await db.one('SELECT id, name, category, part_no, image, bo_image FROM products WHERE id = $1', [Number(req.params.id) || 0]);
+    if (!p) return next();
+    const cat = CATEGORIES[req.body.cat] ? req.body.cat : '';
+    const q = String(req.body.q || '').trim().slice(0, 60);
+    const image = fileUrl(req.file);
+    if (!image) return res.status(400).render('admin/product_photo', { title: 'Part photo', p, cat, q, error: 'Please choose a photo first' });
+    await db.query('UPDATE products SET image = $1, updated_at = now() WHERE id = $2', [image, p.id]);
+    res.redirect('/admin/products?' + new URLSearchParams({ cat, q }) + '#p' + p.id);
+  } catch (e) { next(e); }
+});
+
 router.post('/products/save', requireOwner, uploadSingle('image'), checkCsrf, async (req, res, next) => {
   try {
     const b = req.body;

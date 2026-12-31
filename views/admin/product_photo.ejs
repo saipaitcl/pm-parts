@@ -1,0 +1,14 @@
+<%- include('../partials/admin_top') %>
+<p><a href="/admin/products?<%= new URLSearchParams({ cat, q }) %>">← Parts</a></p>
+<h1 style="font-size: 28px; margin: 8px 0 4px"><%= p.name %></h1>
+<p class="quiet" style="margin: 0 0 20px"><%= p.part_no ? 'P/N ' + p.part_no : '' %></p>
+<% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
+<form class="box" method="post" action="/admin/products/<%= p.id %>/photo" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="cat" value="<%= cat %>"><input type="hidden" name="q" value="<%= q %>">
+  <div class="field"><span><%= p.image ? 'Photo now' : 'No photo yet — customers see this drawing' %></span><img src="<%= u.partImage(p) %>" alt="" style="width: 220px; max-width: 100%; border-radius: 10px"></div>
+  <div class="field"><label for="image">New photo (JPG / PNG / WEBP)</label><input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp" required data-shrink></div>
+  <p class="quiet">The photo shows on the website right after saving.</p>
+  <div><button class="btn btn-orange" type="submit">Save photo</button></div>
+</form>
+<script src="/static/js/photo.js" defer></script>
+<%- include('../partials/admin_bottom') %>
