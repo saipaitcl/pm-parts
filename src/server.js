@@ -89,6 +89,7 @@ app.use(async (req, res, next) => {
 });
 
 app.use('/admin/purchases', require('./routes/purchases'));
+app.use('/admin/reorder', require('./routes/reorder'));
 app.use('/admin/cashbook', require('./routes/cashbook'));
 app.use('/admin', require('./routes/admin'));
 app.use('/', require('./routes/public'));

@@ -29,6 +29,12 @@
     var row = template.cloneNode(true); body.appendChild(row); setup(row); update();
   });
   body.querySelectorAll('tr.pline').forEach(setup);
+  JSON.parse(document.getElementById('plines').dataset.prefill || '[]').forEach(function (l, i) {
+    if (i) document.getElementById('add-pline').click();
+    var row = body.lastElementChild;
+    row.querySelector('.pick').value = l.id; row.querySelector('.qty').value = l.qty;
+    row.querySelector('.pick').dispatchEvent(new Event('change'));
+  });
   form.addEventListener('input', update);
   update();
 })();

@@ -9,6 +9,7 @@
   <a href="/admin/products" class="<%= path.startsWith('/products') ? 'on' : '' %>">Parts</a>
   <% if (user.role === 'owner') { %>
     <a href="/admin/purchases" class="<%= path.startsWith('/purchases') ? 'on' : '' %>">Purchases</a>
+    <a href="/admin/reorder" class="<%= path.startsWith('/reorder') ? 'on' : '' %>">Restock</a>
     <a href="/admin/reports" class="<%= path.startsWith('/reports') ? 'on' : '' %>">Profit &amp; Loss</a>
     <a href="/admin/ledger" class="<%= path === '/ledger' ? 'on' : '' %>">Ledger</a>
     <a href="/admin/settings" class="<%= path === '/settings' ? 'on' : '' %>">Settings</a>

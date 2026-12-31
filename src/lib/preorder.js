@@ -67,17 +67,20 @@ async function allocate(c, item) {
   return true;
 }
 
-// New stock of a part came in: give it to customers who already paid a deposit, oldest first.
+// New stock of a part came in: give it to customers who already paid a deposit, oldest first. Returns how many were used.
 async function allocateWaiting(c, productId, ref, userId) {
   const items = (await c.query(
     `SELECT i.*, o.status FROM order_items i JOIN orders o ON o.id = i.order_id
       WHERE i.product_id = $1 AND i.preorder AND NOT i.allocated AND o.is_preorder AND o.status = ANY($2)
       ORDER BY o.due_date, o.id FOR UPDATE OF o`, [productId, WAITING])).rows;
+  let used = 0;
   for (const i of items) {
     if (!(await allocate(c, i))) break;
+    used += i.qty;
     await c.query('INSERT INTO order_events (order_id, status, note, user_id) VALUES ($1,$2,$3,$4)',
       [i.order_id, i.status, `${i.product_name} ×${i.qty} set aside from ${ref}`, userId]);
   }
+  return used;
 }
 
 module.exports = { SOURCES, CANCEL_REASONS, STEPS, WAITING, rules, isPreorder, terms, termsText, money, isLate, allocate, allocateWaiting, today };

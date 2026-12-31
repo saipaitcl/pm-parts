@@ -11,6 +11,8 @@ const bosync = require('../lib/bosync');
 const { STATUSES, STOCK_STATUSES, CATEGORIES, CONDITIONS, INTERNAL_BUYERS, slugify, orderCode, unitPrice, PAYMENT, VOUCHER_SQL } = require('../lib/util');
 const report = require('../lib/report');
 const preorder = require('../lib/preorder');
+const reorder = require('../lib/reorder');
+const { notifyLowStock } = require('../lib/telegram');
 
 const router = express.Router();
 router.use((req, res, next) => { res.locals.admin = true; res.locals.path = req.path; next(); });
@@ -47,7 +49,7 @@ router.get('/', async (req, res, next) => {
     const today = await db.one("SELECT count(*)::int AS n, COALESCE(sum(total),0) AS sum FROM orders WHERE created_at >= date_trunc('day', now()) AND status <> 'cancelled'");
     const month = await db.one("SELECT count(*)::int AS n, COALESCE(sum(total),0) AS sum FROM orders WHERE created_at >= date_trunc('month', now()) AND status <> 'cancelled'");
     const recent = await db.many('SELECT * FROM orders ORDER BY created_at DESC LIMIT 8');
-    const lowStock = await db.many('SELECT id, name, stock_qty FROM products WHERE active AND track_stock AND stock_qty <= 2 ORDER BY stock_qty, name');
+    const lowStock = await reorder.low(db);
     const pre = await db.one(
       `SELECT count(*) FILTER (WHERE status = 'deposit')::int AS to_order, count(*) FILTER (WHERE status = 'ordered')::int AS on_way,
               count(*) FILTER (WHERE status = ANY($1) AND due_date < $2)::int AS late,
@@ -236,8 +238,8 @@ function textToOptions(text) {
 }
 
 function saveParts(id, p) {
-  return db.query('UPDATE products SET part_no=$1, brand=$2, compatible=$3, condition=$4, warranty=$5, preorder_source=$7 WHERE id=$6',
-    [p.part_no, p.brand, p.compatible, p.condition, p.warranty, id, p.preorder_source]);
+  return db.query('UPDATE products SET part_no=$1, brand=$2, compatible=$3, condition=$4, warranty=$5, preorder_source=$7, min_stock=$8 WHERE id=$6',
+    [p.part_no, p.brand, p.compatible, p.condition, p.warranty, id, p.preorder_source, p.min_stock]);
 }
 
 router.get('/products', async (req, res, next) => {
@@ -302,6 +304,7 @@ router.post('/products/save', requireOwner, uploadSingle('image'), checkCsrf, as
       track_stock: b.track_stock === 'on',
       stock_qty: Math.max(0, parseInt(b.stock_qty, 10) || 0),
       allow_preorder: b.allow_preorder === 'on',
+      min_stock: /^\d{1,4}$/.test(b.min_stock || '') ? Number(b.min_stock) : 2,
       preorder_source: preorder.SOURCES[b.preorder_source] ? b.preorder_source : '',
       color: /^#[0-9a-fA-F]{6}$/.test(b.color || '') ? b.color : null,
       featured: b.featured === 'on',
@@ -620,6 +623,7 @@ router.post('/sales', checkCsrf, async (req, res, next) => {
       await c.query('INSERT INTO order_events (order_id, status, note, user_id) VALUES ($1,$2,$3,$4)', [o.id, 'completed', buyer ? `Internal sale · ${INTERNAL_BUYERS[buyer]}` : 'Shop sale · voucher issued', req.session.user.id]);
       return o;
     });
+    notifyLowStock(s, lines.filter((l) => l.p && l.p.track_stock).map((l) => ({ id: l.p.id, qty: l.qty })), process.env.BASE_URL);
     res.redirect(`/admin/orders/${order.id}?printed=1`);
   } catch (e) {
     if (e.userMsg) return res.redirect('/admin/sales/new?e=' + encodeURIComponent(e.userMsg));

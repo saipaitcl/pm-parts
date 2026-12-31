@@ -21,8 +21,9 @@
   </a>
 <% } %>
 <% if (lowStock.length) { %>
-  <div class="box" style="margin-bottom: 24px"><h2>Low stock</h2>
-    <% lowStock.forEach(function (p) { %><div class="sum"><span><%= p.name %></span><span class="num" style="color: var(--warn)"><%= p.stock_qty %></span></div><% }) %>
+  <div class="box" style="margin-bottom: 24px"><h2>Below minimum stock · <%= lowStock.length %></h2>
+    <% lowStock.slice(0, 8).forEach(function (p) { %><div class="sum"><span><%= p.name %></span><span class="num" style="color: var(--warn)"><%= p.stock_qty %> / <%= p.min_stock %></span></div><% }) %>
+    <% if (user.role === 'owner') { %><a class="btn btn-sm btn-orange" style="align-self: flex-start" href="/admin/reorder">Restock →</a><% } %>
   </div>
 <% } %>
 <h2 style="font-size: 20px; margin-bottom: 12px">Latest orders</h2>

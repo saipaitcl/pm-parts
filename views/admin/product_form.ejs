@@ -27,6 +27,7 @@
   <div class="form-grid">
     <label class="check"><input type="checkbox" name="track_stock" <%= p.track_stock ? 'checked' : '' %>> Track stock</label>
     <div class="field"><label for="stock_qty">Stock qty</label><input class="input" id="stock_qty" type="number" value="<%= p.stock_qty || 0 %>" readonly title="Stock changes only through purchases / sales / stock check"></div>
+    <div class="field"><label for="min_stock">Minimum stock — goes to Restock when below (0 = never)</label><input class="input" id="min_stock" name="min_stock" type="number" min="0" max="9999" value="<%= p.min_stock === undefined ? 2 : p.min_stock %>"></div>
     <label class="check"><input type="checkbox" name="allow_preorder" <%= p.allow_preorder ? 'checked' : '' %>> Allow pre-order when out of stock</label>
     <div class="field"><label for="preorder_source">Pre-order from</label><select id="preorder_source" name="preorder_source"><option value="">—</option><option value="th" <%= p.preorder_source === 'th' ? 'selected' : '' %>>Thailand (Shopee)</option><option value="cn" <%= p.preorder_source === 'cn' ? 'selected' : '' %>>China</option></select></div>
     <label class="check"><input type="checkbox" name="featured" <%= p.featured ? 'checked' : '' %>> Show on Home (Popular)</label>

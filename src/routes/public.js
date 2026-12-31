@@ -7,7 +7,7 @@ const { partSearch } = require('../lib/search');
 const { WEB_PAYMENT, CATEGORIES, BRANDS, unitPrice, orderCode, DELIVERY, PAYMENT, VOUCHER_SQL } = require('../lib/util');
 const { REVENUE_STATUSES } = require('../lib/report');
 const preorder = require('../lib/preorder');
-const { notifyNewOrder } = require('../lib/telegram');
+const { notifyNewOrder, notifyLowStock } = require('../lib/telegram');
 
 const router = express.Router();
 const MAX_CART_LINES = 30;
@@ -193,6 +193,7 @@ router.post('/checkout', uploadSingle('slip'), checkCsrf, async (req, res, next)
     req.session.lastOrder = order.code;
     const items = lines.map((l) => ({ product_name: l.p.name, qty: l.qty, preorder: l.preorder }));
     notifyNewOrder(s, order, items, process.env.BASE_URL);
+    notifyLowStock(s, lines.filter((l) => l.p.track_stock && !l.preorder).map((l) => ({ id: l.p.id, qty: l.qty })), process.env.BASE_URL);
     res.redirect('/order/' + order.code);
   } catch (e) { next(e); }
 });

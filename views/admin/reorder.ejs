@@ -1,0 +1,41 @@
+<%- include('../partials/admin_top') %>
+<div class="page-head" style="margin-top: 0"><div><h1>Restock</h1><p class="quiet" style="margin: 4px 0 0">Parts under their minimum stock are listed here automatically.</p></div></div>
+<% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
+<% if (made) { %><div class="alert ok" role="status" style="margin-bottom: 16px">Order <%= made %> is saved. Copy the list below and send it to the supplier.</div><% } %>
+
+<% orders.forEach(function (o) { const open = o.lines.filter(l => !l.closed); %>
+<section class="box" style="margin-bottom: 20px">
+  <div class="page-head" style="margin: 0"><h2>On order · <%= o.no %></h2><span class="quiet"><%= o.lines[0].supplier || '' %> · <%= o.lines[0].order_date %></span></div>
+  <% o.lines.forEach(function (l) { %><div class="sum"><span><%= l.name %></span><span class="num"><%= l.received %> / <%= l.qty %> received<%= l.closed && l.received < l.qty ? ' · cancelled' : '' %></span></div><% }) %>
+  <details <%= made === o.no ? 'open' : '' %>><summary>Order list to send</summary><textarea class="input" id="t-<%= o.no %>" rows="<%= Math.min(14, o.lines.length + 2) %>" readonly style="width: 100%; margin-top: 8px" aria-label="Order list"><%= o.text %></textarea>
+    <button type="button" class="btn btn-sm" data-copy="t-<%= o.no %>" style="margin-top: 8px">Copy</button></details>
+  <div class="row"><a class="btn btn-orange btn-sm" href="/admin/purchases/new?reorder=<%= o.no %>">Goods arrived → Purchase</a>
+    <form method="post" action="/admin/reorder/<%= o.no %>/cancel" data-confirm="Cancel the <%= open.length %> open line(s) of <%= o.no %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-ghost" type="submit">Cancel the rest</button></form></div>
+</section>
+<% }) %>
+
+<% if (!low.length) { %><div class="box"><p style="margin: 0">Nothing to order. Every part has its minimum stock or is already on order.</p></div><% } else { %>
+<form method="post" action="/admin/reorder" class="box">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2>To order · <%= low.length %> parts</h2>
+  <div class="row"><button type="button" class="btn btn-sm btn-ghost" data-pick="all">Tick all</button><button type="button" class="btn btn-sm btn-ghost" data-pick="some">Only parts with stock left</button><button type="button" class="btn btn-sm btn-ghost" data-pick="none">Untick all</button></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Part</th><th>Stock</th><th>Minimum</th><th>Order qty</th></tr></thead>
+    <tbody><% low.forEach(function (p) { %><tr>
+      <td><input type="checkbox" name="pick" value="<%= p.id %>" data-stock="<%= p.stock_qty %>" checked aria-label="Order <%= p.name %>" style="width: 20px; height: 20px"></td>
+      <td><strong><%= p.name %></strong><br><span class="quiet"><%= [u.CATEGORIES[p.category], p.part_no && 'P/N ' + p.part_no, p.last_supplier && 'Last from ' + p.last_supplier].filter(Boolean).join(' · ') %></span></td>
+      <td class="num" style="color: var(--warn)"><%= p.stock_qty %><% if (p.on_order) { %><br><span class="quiet">+<%= p.on_order %> on order</span><% } %></td>
+      <td><input class="input" type="number" name="min_<%= p.id %>" min="0" max="9999" value="<%= p.min_stock %>" style="width: 80px" aria-label="Minimum for <%= p.name %>"></td>
+      <td><input class="input" type="number" name="qty_<%= p.id %>" min="1" max="1000" value="<%= p.need %>" style="width: 80px" aria-label="Order quantity for <%= p.name %>"></td>
+    </tr><% }) %></tbody>
+  </table></div>
+  <div><button class="btn btn-sm btn-ghost" type="submit" formaction="/admin/reorder/min" formnovalidate>Save minimums</button> <span class="quiet">0 = do not restock this part</span></div>
+  <div class="form-grid">
+    <div class="field"><label for="supplier_id">Supplier</label><select id="supplier_id" name="supplier_id"><option value="">— Select —</option><% suppliers.forEach(function (s) { %><option value="<%= s.id %>" <%= suppliers.length === 1 ? 'selected' : '' %>><%= s.name %></option><% }) %></select></div>
+    <div class="field"><label for="new_supplier">or new supplier</label><input class="input" id="new_supplier" name="new_supplier" maxlength="100" placeholder="Name"></div>
+    <div class="field" style="justify-content: flex-end"><button class="btn btn-orange" type="submit">Make order</button></div>
+  </div>
+</form>
+<% } %>
+<script src="/static/js/reorder.js"></script><script src="/static/js/admin.js"></script>
+<%- include('../partials/admin_bottom') %>

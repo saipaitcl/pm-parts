@@ -4,6 +4,7 @@
 const express = require('express');
 const db = require('../db');
 const preorder = require('../lib/preorder');
+const reorder = require('../lib/reorder');
 const { checkCsrf, requireLogin, requireOwner } = require('../lib/security');
 const { PAYMENT } = require('../lib/util');
 
@@ -32,7 +33,9 @@ router.get('/new', async (req, res, next) => {
   try {
     const products = await db.many('SELECT id, name, category, cost_price, stock_qty FROM products ORDER BY category, name');
     const suppliers = await db.many('SELECT * FROM suppliers ORDER BY internal DESC, name');
-    res.render('admin/purchase_form', { title: 'New purchase', products, suppliers, PAY_METHODS, today: today(), error: req.query.e || '' });
+    // ?reorder=R2612-0001 fills in what is still open on that restock order
+    const prefill = req.query.reorder ? await db.many('SELECT product_id AS id, qty - received AS qty, supplier_id FROM reorders WHERE no = $1 AND NOT closed ORDER BY id', [String(req.query.reorder)]) : [];
+    res.render('admin/purchase_form', { title: 'New purchase', prefill, products, suppliers, PAY_METHODS, today: today(), error: req.query.e || '' });
   } catch (e) { next(e); }
 });
 
@@ -81,7 +84,8 @@ router.post('/', checkCsrf, async (req, res, next) => {
           [p.id, prod.id, prod.name, l.qty, l.cost]);
         await c.query("INSERT INTO stock_moves (product_id, delta, reason, ref, user_id) VALUES ($1,$2,'purchase',$3,$4)",
           [prod.id, l.qty, no, req.session.user.id]);
-        await preorder.allocateWaiting(c, prod.id, no, req.session.user.id);
+        const forCustomers = await preorder.allocateWaiting(c, prod.id, no, req.session.user.id);
+        await reorder.receive(c, prod.id, l.qty - forCustomers);
       }
       if (pay > 0) {
         await c.query('INSERT INTO purchase_payments (purchase_id, pay_date, amount, method, user_id) VALUES ($1,$2,$3,$4,$5)',
