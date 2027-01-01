@@ -5,7 +5,7 @@ Node.js 20 · Express · PostgreSQL 16 · Docker Compose · Caddy (HTTPS)။ PM 
 
 ## Customer View
 - `/` Home — Model/Part No. ရှာရန် · အမျိုးအစား ၁၀ မျိုး · Popular Parts
-- `/catalog` — အမျိုးအစား tab · Brand filter · စကားလုံးအများကြီး ရှာ (ဥပမာ `dell 5480 keyboard` — နာမည်၊ Part No.၊ Brand၊ ကိုက်ညီတဲ့ Model စာရင်းထဲက ရှာ)
+- `/catalog` — အမျိုးအစား tab · Brand filter · စကားလုံးအများကြီး ရှာ (ဥပမာ `dell e5440 keyboard` — နာမည်၊ Part No.၊ Brand၊ ကိုက်ညီတဲ့ Model စာရင်းထဲက ရှာ)
 - `/p/<slug>` — Brand · Part No. · Condition · Warranty · Compatible Models · ฿ ဈေး + ကျပ်ဈေး (ငွေလဲနှုန်းနဲ့)
 - Cart → Order (လာယူ/ထိုင်းပို့/မြန်မာပို့ · MMQR/ငွေသား · slip upload) · `/track` Order ရှာ
 

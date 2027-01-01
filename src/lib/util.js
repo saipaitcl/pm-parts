@@ -19,6 +19,10 @@ const CATEGORIES = {
   other: 'Other / Accessories',
 };
 
+// Not sold on the website. Admin keeps these names for old records and reports.
+const NOT_SOLD = ['ram', 'ssd'];
+const SHOP_CATEGORIES = Object.fromEntries(Object.entries(CATEGORIES).filter(([k]) => !NOT_SOLD.includes(k)));
+
 const CONDITIONS = {
   new: 'New',
   original: 'Original (OEM)',
@@ -110,4 +114,4 @@ function partImage(p) {
 // Steps an ordinary (in-stock) order can have; pre-orders have their own list in lib/preorder.js
 const STOCK_STATUSES = ['checking', 'confirmed', 'printing', 'ready', 'shipped', 'completed', 'cancelled'];
 
-module.exports = { STOCK_STATUSES, SHOPS, INTERNAL_BUYERS, WEB_PAYMENT, partImage, money, thb, baht: money, VOUCHER_SQL, CATEGORIES, CONDITIONS, BRANDS, STATUSES, DELIVERY, PAYMENT, kyat, orderCode, slugify, unitPrice };
+module.exports = { STOCK_STATUSES, SHOPS, INTERNAL_BUYERS, WEB_PAYMENT, partImage, money, thb, baht: money, VOUCHER_SQL, CATEGORIES, NOT_SOLD, SHOP_CATEGORIES, CONDITIONS, BRANDS, STATUSES, DELIVERY, PAYMENT, kyat, orderCode, slugify, unitPrice };

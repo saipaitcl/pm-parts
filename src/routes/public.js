@@ -4,7 +4,7 @@ const QRCode = require('qrcode');
 const db = require('../db');
 const { checkCsrf, uploadSingle, fileUrl } = require('../lib/security');
 const { partSearch } = require('../lib/search');
-const { WEB_PAYMENT, CATEGORIES, BRANDS, unitPrice, orderCode, DELIVERY, PAYMENT, VOUCHER_SQL } = require('../lib/util');
+const { WEB_PAYMENT, NOT_SOLD, SHOP_CATEGORIES, BRANDS, unitPrice, orderCode, DELIVERY, PAYMENT, VOUCHER_SQL } = require('../lib/util');
 const { REVENUE_STATUSES } = require('../lib/report');
 const preorder = require('../lib/preorder');
 const { notifyNewOrder, notifyLowStock } = require('../lib/telegram');
@@ -31,12 +31,32 @@ router.get('/', async (req, res, next) => {
 
 router.get('/catalog', async (req, res, next) => {
   try {
-    const cat = CATEGORIES[req.query.cat] ? req.query.cat : '';
+    if (NOT_SOLD.includes(req.query.cat)) return res.redirect(301, '/catalog');
+    const cat = SHOP_CATEGORIES[req.query.cat] ? req.query.cat : '';
     const brand = BRANDS.includes(req.query.brand) ? req.query.brand : '';
     const q = String(req.query.q || '').trim().slice(0, 60);
     const { where, params } = partSearch(q, cat, true, brand);
     const products = await db.many(`SELECT * FROM products ${where} ORDER BY (stock_qty > 0 OR NOT track_stock) DESC, sort, id LIMIT 200`, params);
     res.render('catalog', { title: 'Laptop Parts — PM Parts', products, cat, q, brand });
+  } catch (e) { next(e); }
+});
+
+// Google may read every page. Pages that must stay out of its results send "noindex" (see server.js);
+// they are not blocked here, because Google has to open a page to see that it is noindex.
+const SITE = (process.env.BASE_URL || 'https://pmparts.pmbusiness.cloud').replace(/\/+$/, '');
+router.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(`User-agent: *\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+});
+
+router.get('/sitemap.xml', async (req, res, next) => {
+  try {
+    const { where, params } = partSearch('', '', true);
+    const parts = await db.many(`SELECT slug, category, updated_at FROM products ${where} ORDER BY sort, id`, params);
+    const cats = Object.keys(SHOP_CATEGORIES).filter((c) => parts.some((p) => p.category === c));
+    const urls = ['/', '/catalog', ...cats.map((c) => `/catalog?cat=${c}`), '/preorder'].map((u) => ({ u }))
+      .concat(parts.filter((p) => !NOT_SOLD.includes(p.category)).map((p) => ({ u: `/p/${encodeURIComponent(p.slug)}`, d: p.updated_at })));
+    res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+      + urls.map(({ u, d }) => `<url><loc>${SITE}${u}</loc>${d ? `<lastmod>${d.toISOString().slice(0, 10)}</lastmod>` : ''}</url>`).join('\n') + '\n</urlset>\n');
   } catch (e) { next(e); }
 });
 

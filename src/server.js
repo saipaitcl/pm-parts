@@ -46,6 +46,9 @@ app.use(express.urlencoded({ extended: false, limit: '200kb' }));
 app.use('/static', express.static(path.join(__dirname, '..', 'public'), { maxAge: PROD ? '7d' : 0 }));
 app.use('/uploads', express.static(PUBLIC_DIR, { maxAge: PROD ? '30d' : 0, index: false }));
 
+// Keep the back office, carts and customers' order pages out of Google
+app.use(['/admin', '/cart', '/checkout', '/track', '/order', '/api'], (req, res, next) => { res.set('X-Robots-Tag', 'noindex, nofollow'); next(); });
+
 // Read-only summary for the Back Office (key, no session)
 app.use('/api', require('./routes/api'));
 

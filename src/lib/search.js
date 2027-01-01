@@ -1,4 +1,4 @@
-// Search parts by any words: name, part number, brand or laptop model ("dell 5480 keyboard").
+// Search parts by any words: name, part number, brand or laptop model ("dell e5440 keyboard").
 // Every word must match somewhere, so typing more words narrows the list.
 function partSearch(q, cat, onlyActive, brand) {
   const params = [];

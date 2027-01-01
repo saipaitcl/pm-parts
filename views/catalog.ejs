@@ -6,7 +6,7 @@
       <div class="side-box">
         <b class="side-h"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Category</b>
         <a href="/catalog<%= q ? '?q=' + encodeURIComponent(q) : '' %><%= brand ? (q ? '&' : '?') + 'brand=' + encodeURIComponent(brand) : '' %>" class="<%= !cat ? 'on' : '' %>">All</a>
-        <% Object.entries(u.CATEGORIES).forEach(function ([k, v]) { %><a href="/catalog?cat=<%= k %><%= q ? '&q=' + encodeURIComponent(q) : '' %><%= brand ? '&brand=' + encodeURIComponent(brand) : '' %>" class="<%= cat === k ? 'on' : '' %>"><%= v %></a><% }) %>
+        <% Object.entries(u.SHOP_CATEGORIES).forEach(function ([k, v]) { %><a href="/catalog?cat=<%= k %><%= q ? '&q=' + encodeURIComponent(q) : '' %><%= brand ? '&brand=' + encodeURIComponent(brand) : '' %>" class="<%= cat === k ? 'on' : '' %>"><%= v %></a><% }) %>
       </div>
       <div class="side-box">
         <b class="side-h">Brand</b>
