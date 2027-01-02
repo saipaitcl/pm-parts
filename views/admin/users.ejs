@@ -1,10 +1,12 @@
 <%- include('../partials/admin_top') %>
 <h1 style="font-size: 28px; margin-bottom: 20px">Staff accounts</h1>
 <% if (error) { %><div class="alert" role="alert" style="margin-bottom: 16px"><%= error %></div><% } %>
+<% if (link) { %><div class="alert ok" role="status" style="margin-bottom: 16px">Photo bot code for <strong><%= link.name %></strong>: send <strong>/link <%= link.code %></strong> to the bot in Telegram. Works once, within 24 hours.</div><% } %>
 <div class="table-wrap" style="margin-bottom: 24px"><table>
-  <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead>
+  <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Photo bot</th><th></th></tr></thead>
   <tbody><% users.forEach(function (x) { %>
     <tr><td><%= x.username %></td><td><%= x.display_name %></td><td><%= x.role === 'owner' ? 'Owner (prices / settings)' : 'Staff (orders)' %></td><td><%= x.active ? 'Active' : 'Disabled' %></td>
+      <td><form method="post" action="/admin/users/<%= x.id %>/telegram"><input type="hidden" name="_csrf" value="<%= csrf %>"><% if (x.telegram) { %>Linked <button class="btn btn-sm btn-ghost" name="action" value="off">Unlink</button><% } else if (x.active) { %><button class="btn btn-sm btn-ghost" name="action" value="code">Get code</button><% } else { %>—<% } %></form></td>
       <td><% if (x.id !== user.id) { %><form method="post" action="/admin/users/<%= x.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-ghost"><%= x.active ? 'Disable' : 'Enable' %></button></form><% } %></td></tr>
   <% }) %></tbody>
 </table></div>
