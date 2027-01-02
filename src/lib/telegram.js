@@ -1,6 +1,8 @@
 const db = require('../db');
 const { money, DELIVERY, PAYMENT } = require('./util');
 
+const API = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/+$/, '');
+
 // Sends a new-order note to the staff group, if a token and chat id are set in Settings.
 async function notifyNewOrder(settings, order, items, baseUrl) {
   const lines = [
@@ -31,16 +33,25 @@ async function send(settings, lines) {
   const token = settings.telegram_token;
   const chatId = settings.telegram_chat_id;
   if (!token || !chatId) return;
+  await post(token, chatId, lines.join('\n'));
+}
+
+// True when Telegram accepted the message. Never throws, never logs the token.
+async function post(token, chatId, text) {
   try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const r = await fetch(`${API}/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text: lines.join('\n') }),
+      body: JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true } }),
       signal: AbortSignal.timeout(8000),
     });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.description || `HTTP ${r.status}`);
+    return true;
   } catch (e) {
-    console.error('Telegram notify failed:', e.message);
+    console.error('Telegram notify failed:', String(e.message).split(token).join('<token>'));
+    return false;
   }
 }
 
-module.exports = { notifyNewOrder, notifyLowStock, send };
+module.exports = { notifyNewOrder, notifyLowStock, send, post };

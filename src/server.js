@@ -12,6 +12,7 @@ const util = require('./lib/util');
 const bosync = require('./lib/bosync');
 const preorder = require('./lib/preorder');
 const photobot = require('./lib/photobot');
+const alerts = require('./lib/alerts');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -105,7 +106,7 @@ app.use((err, req, res, next) => {
 });
 
 migrate()
-  .then(() => { app.listen(PORT, () => console.log(`PM Parts shop on :${PORT}`)); if (process.env.BO_SYNC === '1') bosync.start(); photobot.start(); })
+  .then(() => { app.listen(PORT, () => console.log(`PM Parts shop on :${PORT}`)); if (process.env.BO_SYNC === '1') bosync.start(); photobot.start(); alerts.start(); })
   .catch((e) => {
     console.error('Startup failed:', e.message);
     process.exit(1);
