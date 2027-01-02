@@ -15,6 +15,12 @@ Node.js 20 · Express · PostgreSQL 16 · Docker Compose · Caddy (HTTPS)။ PM 
 - Profit & Loss · ငွေစာရင်း · Settings (ဖုန်း၊ QR၊ ပို့ခ၊ ငွေလဲနှုန်း၊ Telegram) · ဝန်ထမ်း
 - **Owner** — ဈေး၊ ဝယ်ဈေး၊ Settings၊ account · **Staff** — Order နဲ့ Stock သာ (ဝယ်ဈေး မမြင်ရ)
 
+## Photo bot (Telegram)
+Staff က ပုံ ၄ ပုံ + model (caption) ပို့ရင် logo ထည့်ပြီး website ပေါ် တန်းတင်ပေးတယ် (`src/lib/photobot.js`၊ logo ပုံစံက `src/lib/watermark.js`)။
+1. @BotFather မှာ bot အသစ်ဖွင့်ပြီး token ကို `/admin/settings` → Photo bot token မှာ ထည့် (order alert bot နဲ့ မတူရ)
+2. `/admin/users` → Get code → staff က bot ဆီ `/link CODE` ပို့
+3. Model မရှိရင် ဖျောက်ထားတဲ့ part အသစ် ဖွင့်တယ် — owner က ဈေးထည့်ပြီး ဖွင့်ရမယ်
+
 ## VPS (Hostinger · 31.97.190.164)
 - Code: `/opt/pm-parts` · App: `127.0.0.1:3030` · DB: `pmparts` (container အတွင်းသာ)
 - Caddy: `/etc/caddy/Caddyfile` ထဲမှာ `deploy/Caddyfile.pmparts` block

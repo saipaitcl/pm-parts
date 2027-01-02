@@ -43,4 +43,4 @@ async function send(settings, lines) {
   }
 }
 
-module.exports = { notifyNewOrder, notifyLowStock };
+module.exports = { notifyNewOrder, notifyLowStock, send };

@@ -18,6 +18,7 @@ const FIELDS = [
   { key: 'summary_key', label: 'Back Office summary key (for the Back Office link)', def: '', secret: true },
   { key: 'telegram_token', label: 'Telegram bot token (order alerts)', def: '', secret: true },
   { key: 'telegram_chat_id', label: 'Telegram chat ID (staff group)', def: '' },
+  { key: 'photo_bot_token', label: 'Photo bot token (staff send part photos; use a separate bot)', def: '', secret: true },
 ];
 
 async function getAll() {

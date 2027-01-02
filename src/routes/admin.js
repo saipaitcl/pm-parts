@@ -13,6 +13,7 @@ const report = require('../lib/report');
 const preorder = require('../lib/preorder');
 const reorder = require('../lib/reorder');
 const { notifyLowStock } = require('../lib/telegram');
+const photobot = require('../lib/photobot');
 
 const router = express.Router();
 router.use((req, res, next) => { res.locals.admin = true; res.locals.path = req.path; next(); });
@@ -400,8 +401,23 @@ router.post('/settings', requireOwner, uploadSingle('mmqr_qr'), checkCsrf, async
 // ---------- users ----------
 router.get('/users', requireOwner, async (req, res, next) => {
   try {
-    const users = await db.many('SELECT id, username, display_name, role, active, created_at FROM users ORDER BY id');
-    res.render('admin/users', { title: 'Staff accounts', users, error: req.query.e || '' });
+    res.render('admin/users', { title: 'Staff accounts', users: await userList(), error: req.query.e || '', link: null });
+  } catch (e) { next(e); }
+});
+const userList = () => db.many('SELECT id, username, display_name, role, active, created_at, telegram_id IS NOT NULL AS telegram FROM users ORDER BY id');
+
+// Photo bot: the code is shown once, to the owner, who passes it on to that staff member.
+router.post('/users/:id/telegram', requireOwner, checkCsrf, async (req, res, next) => {
+  try {
+    const id = Number(req.params.id) || 0;
+    if (req.body.action === 'off') {
+      await db.query('UPDATE users SET telegram_id = NULL, telegram_code_hash = NULL, telegram_code_until = NULL WHERE id = $1', [id]);
+      return res.redirect('/admin/users');
+    }
+    const code = await photobot.newLinkCode(id);
+    if (!code) return res.redirect('/admin/users?e=' + encodeURIComponent('This account is disabled'));
+    const users = await userList();
+    res.set('Cache-Control', 'no-store').render('admin/users', { title: 'Staff accounts', users, error: '', link: { code, name: users.find((x) => x.id === id).username } });
   } catch (e) { next(e); }
 });
 
