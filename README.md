@@ -21,6 +21,12 @@ Staff က ပုံ ၄ ပုံ + model (caption) ပို့ရင် logo �
 2. `/admin/users` → Get code → staff က bot ဆီ `/link CODE` ပို့
 3. Model မရှိရင် ဖျောက်ထားတဲ့ part အသစ် ဖွင့်တယ် — owner က ဈေးထည့်ပြီး ဖွင့်ရမယ်
 
+## Order အကြောင်းကြားချက် (Telegram)
+- Order အသစ် နဲ့ လက်ကျန်နည်းတာ — ဖြစ်တာနဲ့ ဝန်ထမ်း group ဆီ ချက်ချင်း (`src/lib/telegram.js`)
+- မနက် ၉ နာရီ (မြန်မာချိန်) စာတစ်စောင် — slip စစ်ဖို့ကျန်၊ pre-order ရက်ကျော်၊ ငွေပြန်အမ်းဖို့ကျန် (`src/lib/alerts.js`)။ ဘာမှမကျန်ရင် မပို့ဘူး
+- ငွေပြန်အမ်းဖို့ကျန်တာကို owner ဆီ သီးသန့်ပါ ပို့တယ် — owner က Photo bot နဲ့ `/link` ချိတ်ထားရမယ်
+- Group အတွက် `/admin/settings` မှာ Telegram bot token (order alerts) နဲ့ chat ID ထည့်ထားရမယ်
+
 ## VPS (Hostinger · 31.97.190.164)
 - Code: `/opt/pm-parts` · App: `127.0.0.1:3030` · DB: `pmparts` (container အတွင်းသာ)
 - Caddy: `/etc/caddy/Caddyfile` ထဲမှာ `deploy/Caddyfile.pmparts` block
